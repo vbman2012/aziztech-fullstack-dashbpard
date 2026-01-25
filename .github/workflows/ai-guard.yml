@@ -1,0 +1,39 @@
+name: AI Guard
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  ai-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prevent large PRs
+        run: |
+          COUNT=$(git diff --name-only origin/main...HEAD | wc -l)
+          if [ "$COUNT" -gt 25 ]; then
+            echo "PR too large. Keep changes minimal."
+            exit 1
+          fi
+
+      - name: Detect secrets
+        run: |
+          if git diff | grep -Ei "api[_-]?key|secret|token|password"; then
+            echo "Possible secret detected"
+            exit 1
+          fi
+
+      - name: AI Code Review
+        uses: amitsingh-007/ai-code-review-action@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          openai_api_key: ${{ secrets.OPENAI_API_KEY }}
+          model: gpt-4
+          max_diff_files: 10
+          review_type: full
+          fail_on_warnings: true
+          fail_on_errors: true
+          custom_instructions: |
+            You are an expert software engineer reviewing a pull request. Focus on code quality, security, performance, and best practices. Provide constructive feedback and suggest improvements where necessary.
