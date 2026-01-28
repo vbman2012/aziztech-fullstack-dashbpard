@@ -17,13 +17,17 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <LanguageSwitcher />
+
+          <UColorModeButton />
+
           <UButton
             icon="i-lucide-bell"
             variant="ghost"
             color="gray"
           />
 
-          <UDropdown :items="userMenuItems">
+          <UDropdownMenu :items="userMenuItems">
             <UButton
               variant="ghost"
               color="gray"
@@ -37,7 +41,7 @@
                 <span class="hidden sm:inline">{{ user?.username }}</span>
               </div>
             </UButton>
-          </UDropdown>
+          </UDropdownMenu>
         </div>
       </div>
     </header>
@@ -45,8 +49,8 @@
     <div class="flex">
       <!-- Sidebar -->
       <aside
-        class="fixed inset-y-0 left-0 z-40 w-64 border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 pt-16 transition-transform duration-200 lg:translate-x-0"
-        :class="isSidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+        class="fixed inset-y-0 start-0 z-40 w-64 border-e border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 pt-16 transition-transform duration-200 lg:translate-x-0 rtl:lg:-translate-x-0"
+        :class="isSidebarOpen ? 'translate-x-0 rtl:-translate-x-0' : '-translate-x-full rtl:translate-x-full'"
       >
         <nav class="h-full overflow-y-auto px-3 py-4">
           <ul class="space-y-1">
@@ -75,7 +79,7 @@
       />
 
       <!-- Main content -->
-      <main class="flex-1 lg:ml-64">
+      <main class="flex-1 lg:ms-64">
         <div class="container mx-auto px-4 py-6">
           <slot />
         </div>
@@ -87,53 +91,54 @@
 <script setup lang="ts">
 const { user, logout } = useAuth()
 const route = useRoute()
+const { t } = useI18n()
 
 const isSidebarOpen = ref(false)
 
-const navigation = [
+const navigation = computed(() => [
   {
-    label: 'Dashboard',
+    label: t('nav.dashboard'),
     icon: 'i-lucide-layout-dashboard',
     to: '/dashboard'
   },
   {
-    label: 'Users',
+    label: t('nav.users'),
     icon: 'i-lucide-users',
     to: '/dashboard/users'
   },
   {
-    label: 'Roles',
+    label: t('nav.roles'),
     icon: 'i-lucide-shield',
     to: '/dashboard/roles'
   },
   {
-    label: 'Settings',
+    label: t('nav.settings'),
     icon: 'i-lucide-settings',
     to: '/dashboard/settings'
   }
-]
+])
 
-const userMenuItems = [
+const userMenuItems = computed(() => [
   [{
     label: user.value?.email || '',
     slot: 'account',
     disabled: true
   }],
   [{
-    label: 'Profile',
+    label: t('nav.profile'),
     icon: 'i-lucide-user',
     click: () => navigateTo('/dashboard/profile')
   }, {
-    label: 'Settings',
+    label: t('nav.settings'),
     icon: 'i-lucide-settings',
     click: () => navigateTo('/dashboard/settings')
   }],
   [{
-    label: 'Logout',
+    label: t('auth.logout'),
     icon: 'i-lucide-log-out',
     click: logout
   }]
-]
+])
 
 const isActiveRoute = (path: string) => {
   if (path === '/dashboard') {

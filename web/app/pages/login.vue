@@ -1,5 +1,10 @@
 <template>
   <div class="min-h-screen flex">
+    <!-- Language Switcher - Fixed Position -->
+    <div class="fixed top-4 end-4 z-50">
+      <LanguageSwitcher />
+    </div>
+
     <!-- Left side - Login Form -->
     <div class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-950">
       <div class="w-full max-w-md space-y-8">
@@ -11,10 +16,10 @@
             </div>
           </div>
           <h2 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-            Welcome Back
+            {{ $t('auth.welcomeBack') }}
           </h2>
           <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            Sign in to your account to continue
+            {{ $t('auth.signInMessage') }}
           </p>
         </div>
 
@@ -34,12 +39,12 @@
         >
           <form @submit.prevent="handleLogin" class="space-y-5">
             <!-- Username/Email Input -->
-            <div class="space-y-2">
+            <div class="space-y-2 w-full">
               <label
                 for="username"
                 class="block text-sm font-medium text-gray-700 dark:text-gray-300"
               >
-                Username or Email
+                {{ $t('auth.usernameOrEmail') }}
                 <span class="text-red-500">*</span>
               </label>
               <UInput
@@ -52,8 +57,9 @@
                 :disabled="isLoading"
                 autocomplete="username"
                 icon="i-lucide-user"
+                class="w-full"
                 :ui="{
-                  base: 'relative w-full',
+                  base: 'relative w-full block',
                   rounded: 'rounded-lg',
                   placeholder: 'placeholder-gray-400 dark:placeholder-gray-500',
                   size: {
@@ -87,12 +93,12 @@
             </div>
 
             <!-- Password Input -->
-            <div class="space-y-2">
+            <div class="space-y-2 w-full">
               <label
                 for="password"
                 class="block text-sm font-medium text-gray-700 dark:text-gray-300"
               >
-                Password
+                {{ $t('auth.password') }}
                 <span class="text-red-500">*</span>
               </label>
               <UInput
@@ -105,8 +111,9 @@
                 :disabled="isLoading"
                 autocomplete="current-password"
                 icon="i-lucide-lock"
+                class="w-full"
                 :ui="{
-                  base: 'relative w-full',
+                  base: 'relative w-full block',
                   rounded: 'rounded-lg',
                   placeholder: 'placeholder-gray-400 dark:placeholder-gray-500',
                   size: {
@@ -155,7 +162,7 @@
             <div class="flex items-center justify-between pt-1">
               <UCheckbox
                 v-model="rememberMe"
-                label="Remember me"
+                :label="$t('auth.rememberMe')"
                 :ui="{
                   label: 'text-sm font-medium text-gray-700 dark:text-gray-300'
                 }"
@@ -168,7 +175,7 @@
                 disabled
                 class="text-sm font-medium"
               >
-                Forgot password?
+                {{ $t('auth.forgotPassword') }}
               </UButton>
             </div>
 
@@ -207,7 +214,7 @@
               }"
               class="shadow-lg shadow-primary-500/20 hover:shadow-xl hover:shadow-primary-500/30 transition-all duration-200"
             >
-              Sign In
+              {{ $t('auth.login') }}
             </UButton>
           </form>
 
@@ -218,7 +225,7 @@
             </div>
             <div class="relative flex justify-center text-sm">
               <span class="px-2 bg-white dark:bg-gray-900 text-gray-500">
-                or continue with
+                {{ $t('auth.continueWith') }}
               </span>
             </div>
           </div>
@@ -240,7 +247,7 @@
                 font: 'font-medium'
               }"
             >
-              Google
+              {{ $t('auth.google') }}
             </UButton>
             <UButton
               color="gray"
@@ -257,7 +264,7 @@
                 font: 'font-medium'
               }"
             >
-              GitHub
+              {{ $t('auth.github') }}
             </UButton>
           </div>
         </UCard>
@@ -265,21 +272,21 @@
         <!-- Sign Up Link -->
         <div class="text-center pt-2">
           <p class="text-sm text-gray-600 dark:text-gray-400">
-            Don't have an account?
+            {{ $t('auth.dontHaveAccount') }}
             <UButton
               to="/register"
               variant="link"
               :padded="false"
               class="font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
             >
-              Sign up for free
+              {{ $t('auth.signUpForFree') }}
             </UButton>
           </p>
         </div>
 
         <!-- Footer -->
         <div class="text-center text-xs text-gray-500 dark:text-gray-600 pt-4">
-          <p>© 2026 PDF Services. All rights reserved.</p>
+          <p>{{ $t('footer.copyright', { year: new Date().getFullYear() }) }}</p>
         </div>
       </div>
     </div>
@@ -295,38 +302,38 @@
       <div class="relative flex flex-col justify-center items-center text-center px-12 text-white z-10">
         <UIcon name="i-lucide-file-text" class="w-24 h-24 mb-8 opacity-90" />
         <h1 class="text-4xl font-bold mb-4">
-          PDF Services Platform
+          {{ $t('hero.title') }}
         </h1>
         <p class="text-xl text-primary-100 max-w-md mb-8">
-          Advanced document processing with powerful tools and seamless collaboration
+          {{ $t('hero.subtitle') }}
         </p>
         <div class="grid grid-cols-2 gap-6 text-left max-w-lg">
           <div class="flex items-start space-x-3">
             <UIcon name="i-lucide-shield-check" class="w-6 h-6 mt-1 text-primary-200" />
             <div>
-              <h3 class="font-semibold mb-1">Secure & Reliable</h3>
-              <p class="text-sm text-primary-100">Enterprise-grade security for your documents</p>
+              <h3 class="font-semibold mb-1">{{ $t('hero.features.secure.title') }}</h3>
+              <p class="text-sm text-primary-100">{{ $t('hero.features.secure.description') }}</p>
             </div>
           </div>
           <div class="flex items-start space-x-3">
             <UIcon name="i-lucide-zap" class="w-6 h-6 mt-1 text-primary-200" />
             <div>
-              <h3 class="font-semibold mb-1">Fast Processing</h3>
-              <p class="text-sm text-primary-100">Lightning-fast PDF operations</p>
+              <h3 class="font-semibold mb-1">{{ $t('hero.features.fast.title') }}</h3>
+              <p class="text-sm text-primary-100">{{ $t('hero.features.fast.description') }}</p>
             </div>
           </div>
           <div class="flex items-start space-x-3">
             <UIcon name="i-lucide-users" class="w-6 h-6 mt-1 text-primary-200" />
             <div>
-              <h3 class="font-semibold mb-1">Team Collaboration</h3>
-              <p class="text-sm text-primary-100">Work together seamlessly</p>
+              <h3 class="font-semibold mb-1">{{ $t('hero.features.collaboration.title') }}</h3>
+              <p class="text-sm text-primary-100">{{ $t('hero.features.collaboration.description') }}</p>
             </div>
           </div>
           <div class="flex items-start space-x-3">
             <UIcon name="i-lucide-globe" class="w-6 h-6 mt-1 text-primary-200" />
             <div>
-              <h3 class="font-semibold mb-1">Access Anywhere</h3>
-              <p class="text-sm text-primary-100">Cloud-based accessibility</p>
+              <h3 class="font-semibold mb-1">{{ $t('hero.features.access.title') }}</h3>
+              <p class="text-sm text-primary-100">{{ $t('hero.features.access.description') }}</p>
             </div>
           </div>
         </div>
@@ -336,14 +343,16 @@
 </template>
 
 <script setup lang="ts">
+const { t } = useI18n()
+
 definePageMeta({
   middleware: 'auth',
   layout: false
 })
 
 useSeoMeta({
-  title: 'Sign In - PDF Services',
-  description: 'Sign in to your PDF Services account'
+  title: t('auth.login') + ' - ' + t('common.appName'),
+  description: t('auth.signInMessage')
 })
 
 const { login, isLoading } = useAuth()
@@ -375,16 +384,16 @@ const validateForm = () => {
 
   // Validate username
   if (!form.username.trim()) {
-    errors.username = 'Username or email is required'
+    errors.username = t('auth.fieldRequired')
     isValid = false
   }
 
   // Validate password
   if (!form.password) {
-    errors.password = 'Password is required'
+    errors.password = t('auth.fieldRequired')
     isValid = false
   } else if (form.password.length < 8) {
-    errors.password = 'Password must be at least 8 characters'
+    errors.password = t('auth.passwordMinLength')
     isValid = false
   }
 
@@ -404,7 +413,7 @@ const handleLogin = async () => {
   const result = await login(form)
 
   if (!result.success) {
-    error.value = result.error || 'Invalid username or password. Please try again.'
+    error.value = result.error || t('auth.invalidCredentials')
   }
 }
 

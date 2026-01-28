@@ -16,3 +16,33 @@
   --color-green-900: #0A5331;
   --color-green-950: #052E16;
 }
+
+/* RTL Support */
+html[dir="rtl"] {
+  font-family: 'Cairo', 'Public Sans', sans-serif;
+}
+
+/* Ensure proper text alignment based on direction */
+[dir="rtl"] .text-left {
+  text-align: right;
+}
+
+[dir="rtl"] .text-right {
+  text-align: left;
+}
+
+/* Form input alignment */
+[dir="rtl"] input,
+[dir="rtl"] textarea {
+  text-align: right;
+}
+
+[dir="ltr"] input,
+[dir="ltr"] textarea {
+  text-align: left;
+}
+
+/* Smooth transitions for direction changes */
+html {
+  transition: direction 0.2s ease;
+}

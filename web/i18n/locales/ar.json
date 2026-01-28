@@ -1,0 +1,197 @@
+{
+  "common": {
+    "appName": "خدمات PDF",
+    "welcome": "مرحباً",
+    "loading": "جاري التحميل...",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "create": "إنشاء",
+    "search": "بحث",
+    "filter": "تصفية",
+    "actions": "الإجراءات",
+    "close": "إغلاق",
+    "confirm": "تأكيد",
+    "back": "رجوع",
+    "next": "التالي",
+    "previous": "السابق",
+    "submit": "إرسال",
+    "required": "مطلوب",
+    "optional": "اختياري",
+    "yes": "نعم",
+    "no": "لا",
+    "language": "اللغة",
+    "view": "عرض",
+    "refresh": "تحديث"
+  },
+  "auth": {
+    "login": "تسجيل الدخول",
+    "logout": "تسجيل الخروج",
+    "register": "إنشاء حساب",
+    "welcomeBack": "مرحباً بعودتك",
+    "signInMessage": "قم بتسجيل الدخول إلى حسابك للمتابعة",
+    "usernameOrEmail": "اسم المستخدم أو البريد الإلكتروني",
+    "username": "اسم المستخدم",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "rememberMe": "تذكرني",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "dontHaveAccount": "ليس لديك حساب؟",
+    "alreadyHaveAccount": "لديك حساب بالفعل؟",
+    "signUpForFree": "سجل مجاناً",
+    "continueWith": "أو تابع مع",
+    "google": "جوجل",
+    "github": "جيت هاب",
+    "invalidCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.",
+    "loginFailed": "فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.",
+    "registrationSuccess": "تم التسجيل بنجاح! جاري التحويل...",
+    "registrationFailed": "فشل التسجيل. يرجى المحاولة مرة أخرى.",
+    "passwordMismatch": "كلمات المرور غير متطابقة",
+    "passwordMinLength": "يجب أن تكون كلمة المرور 8 أحرف على الأقل",
+    "fieldRequired": "هذا الحقل مطلوب",
+    "invalidEmail": "عنوان البريد الإلكتروني غير صالح",
+    "fullName": "الاسم الكامل"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "users": "المستخدمون",
+    "roles": "الأدوار والصلاحيات",
+    "settings": "الإعدادات",
+    "profile": "الملف الشخصي"
+  },
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "welcome": "مرحباً بعودتك",
+    "overview": "نظرة عامة",
+    "totalUsers": "إجمالي المستخدمين",
+    "activeUsers": "المستخدمون النشطون",
+    "totalRoles": "إجمالي الأدوار",
+    "totalPermissions": "إجمالي الصلاحيات",
+    "recentUsers": "المستخدمون الجدد",
+    "quickActions": "إجراءات سريعة",
+    "viewAllUsers": "عرض جميع المستخدمين",
+    "manageRoles": "إدارة الأدوار",
+    "systemSettings": "إعدادات النظام"
+  },
+  "users": {
+    "title": "المستخدمون",
+    "list": "قائمة المستخدمين",
+    "createUser": "إنشاء مستخدم",
+    "editUser": "تعديل المستخدم",
+    "deleteUser": "حذف المستخدم",
+    "userDetails": "تفاصيل المستخدم",
+    "searchUsers": "البحث عن المستخدمين...",
+    "status": "الحالة",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "all": "الكل",
+    "role": "الدور",
+    "createdAt": "تاريخ الإنشاء",
+    "updatedAt": "تاريخ التحديث",
+    "deleteConfirm": "هل أنت متأكد من حذف هذا المستخدم؟",
+    "deleteSuccess": "تم حذف المستخدم بنجاح",
+    "createSuccess": "تم إنشاء المستخدم بنجاح",
+    "updateSuccess": "تم تحديث المستخدم بنجاح",
+    "userInfo": "معلومات المستخدم",
+    "permissions": "الصلاحيات",
+    "noUsers": "لم يتم العثور على مستخدمين",
+    "toggleStatus": "تبديل الحالة",
+    "activate": "تفعيل",
+    "deactivate": "إلغاء التفعيل"
+  },
+  "roles": {
+    "title": "الأدوار والصلاحيات",
+    "comingSoon": "قريباً",
+    "description": "واجهة إدارة الأدوار قيد التطوير. يمكنك إدارة الأدوار عبر نقاط نهاية API."
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "comingSoon": "قريباً",
+    "description": "واجهة الإعدادات قيد التطوير."
+  },
+  "errors": {
+    "generic": "حدث خطأ. يرجى المحاولة مرة أخرى.",
+    "network": "خطأ في الشبكة. يرجى التحقق من اتصالك.",
+    "unauthorized": "غير مصرح. يرجى تسجيل الدخول مرة أخرى.",
+    "forbidden": "ليس لديك إذن لتنفيذ هذا الإجراء.",
+    "notFound": "المورد غير موجود.",
+    "serverError": "خطأ في الخادم. يرجى المحاولة لاحقاً."
+  },
+  "footer": {
+    "copyright": "© {year} خدمات PDF. جميع الحقوق محفوظة.",
+    "builtWith": "مبني باستخدام Nuxt UI"
+  },
+  "hero": {
+    "title": "منصة خدمات PDF",
+    "subtitle": "معالجة متقدمة للمستندات مع أدوات قوية وتعاون سلس",
+    "features": {
+      "secure": {
+        "title": "آمن وموثوق",
+        "description": "أمان على مستوى المؤسسات لمستنداتك"
+      },
+      "fast": {
+        "title": "معالجة سريعة",
+        "description": "عمليات PDF فائقة السرعة"
+      },
+      "collaboration": {
+        "title": "التعاون الجماعي",
+        "description": "اعمل معاً بسلاسة"
+      },
+      "access": {
+        "title": "الوصول من أي مكان",
+        "description": "إمكانية الوصول السحابية"
+      }
+    }
+  },
+  "datatable": {
+    "search": "بحث...",
+    "filters": "التصفية",
+    "clearFilters": "مسح التصفية",
+    "columns": "الأعمدة",
+    "toggleColumns": "تبديل ظهور الأعمدة",
+    "export": "تصدير",
+    "exportCsv": "تصدير كـ CSV",
+    "exportJson": "تصدير كـ JSON",
+    "exportSelected": "تصدير المحدد",
+    "import": "استيراد",
+    "noData": "لا توجد بيانات",
+    "showing": "عرض {from} إلى {to} من {total} سجل",
+    "selectedCount": "{count} محدد",
+    "rowsPerPage": "صفوف لكل صفحة:",
+    "pageOf": "صفحة {page} من {total}",
+    "advancedFilters": "التصفية المتقدمة",
+    "addFilter": "إضافة تصفية",
+    "selectColumn": "اختر العمود",
+    "selectOperator": "اختر العملية",
+    "selectValue": "اختر القيمة",
+    "enterValue": "أدخل القيمة",
+    "clearAll": "مسح الكل",
+    "importResults": "نتائج الاستيراد",
+    "totalRows": "إجمالي الصفوف",
+    "importedRows": "الصفوف المستوردة",
+    "importErrors": "الأخطاء",
+    "rowError": "الصف {row}: {message}",
+    "operators": {
+      "equals": "يساوي",
+      "contains": "يحتوي على",
+      "startsWith": "يبدأ بـ",
+      "endsWith": "ينتهي بـ",
+      "gt": "أكبر من",
+      "gte": "أكبر من أو يساوي",
+      "lt": "أقل من",
+      "lte": "أقل من أو يساوي",
+      "between": "بين",
+      "in": "ضمن القائمة",
+      "notIn": "ليس ضمن القائمة",
+      "isEmpty": "فارغ",
+      "isNotEmpty": "غير فارغ"
+    },
+    "import": {
+      "unsupportedFormat": "صيغة الملف غير مدعومة",
+      "invalidRow": "بيانات الصف غير صالحة",
+      "error": "فشل استيراد الملف"
+    }
+  }
+}

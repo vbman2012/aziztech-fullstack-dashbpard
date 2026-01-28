@@ -1,13 +1,7 @@
 <template>
   <div>
     <div class="mb-6">
-      <UButton
-        to="/dashboard/users"
-        variant="ghost"
-        color="gray"
-        icon="i-lucide-arrow-left"
-        class="mb-4"
-      >
+      <UButton to="/dashboard/users" variant="ghost" color="gray" icon="i-lucide-arrow-left" class="mb-4">
         Back to Users
       </UButton>
 
@@ -38,48 +32,37 @@
           <template #header>
             <div class="flex items-center justify-between">
               <h2 class="text-lg font-semibold">User Information</h2>
-              <UButton
-                v-if="!isEditing"
-                variant="ghost"
-                color="gray"
-                icon="i-lucide-pencil"
-                @click="startEdit"
-              >
+              <UButton v-if="!isEditing" variant="ghost" color="gray" icon="i-lucide-pencil" @click="startEdit">
                 Edit
               </UButton>
             </div>
           </template>
 
           <form v-if="isEditing" @submit.prevent="handleUpdate" class="space-y-4">
-            <UFormGroup label="Email">
+            <UFormField label="Email">
               <UInput v-model="editForm.email" type="email" />
-            </UFormGroup>
+            </UFormField>
 
-            <UFormGroup label="Username">
+            <UFormField label="Username">
               <UInput v-model="editForm.username" />
-            </UFormGroup>
+            </UFormField>
 
-            <UFormGroup label="Full Name">
+            <UFormField label="Full Name">
               <UInput v-model="editForm.full_name" />
-            </UFormGroup>
+            </UFormField>
 
-            <UFormGroup label="Status">
-              <UToggle v-model="editForm.is_active" />
+            <UFormField label="Status">
+              <USwitch v-model="editForm.is_active" />
               <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">
                 {{ editForm.is_active ? 'Active' : 'Inactive' }}
               </span>
-            </UFormGroup>
+            </UFormField>
 
             <div class="flex gap-2">
               <UButton type="submit" :loading="updating">
                 Save Changes
               </UButton>
-              <UButton
-                type="button"
-                variant="ghost"
-                color="gray"
-                @click="cancelEdit"
-              >
+              <UButton type="button" variant="ghost" color="gray" @click="cancelEdit">
                 Cancel
               </UButton>
             </div>
@@ -143,32 +126,16 @@
           </template>
 
           <div class="space-y-2">
-            <UButton
-              block
-              variant="soft"
-              color="blue"
-              icon="i-lucide-mail"
-            >
+            <UButton block variant="soft" color="blue" icon="i-lucide-mail">
               Send Email
             </UButton>
 
-            <UButton
-              block
-              variant="soft"
-              :color="userData.is_active ? 'orange' : 'green'"
-              :icon="userData.is_active ? 'i-lucide-user-x' : 'i-lucide-user-check'"
-              @click="toggleStatus"
-            >
+            <UButton block variant="soft" :color="userData.is_active ? 'orange' : 'green'"
+              :icon="userData.is_active ? 'i-lucide-user-x' : 'i-lucide-user-check'" @click="toggleStatus">
               {{ userData.is_active ? 'Deactivate' : 'Activate' }}
             </UButton>
 
-            <UButton
-              block
-              variant="soft"
-              color="red"
-              icon="i-lucide-trash-2"
-              @click="handleDelete"
-            >
+            <UButton block variant="soft" color="red" icon="i-lucide-trash-2" @click="handleDelete">
               Delete User
             </UButton>
           </div>
@@ -176,13 +143,8 @@
       </div>
     </div>
 
-    <UAlert
-      v-else
-      color="red"
-      variant="soft"
-      title="User not found"
-      description="The requested user could not be found."
-    />
+    <UAlert v-else color="red" variant="soft" title="User not found"
+      description="The requested user could not be found." />
   </div>
 </template>
 
