@@ -1,0 +1,16 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": ["NUXT_PUBLIC_API_BASE", "NUXT_PUBLIC_SITE_URL"],
+      "outputs": [".output/**", ".nuxt/**"]
+    },
+    "dev": {
+      "env": ["NUXT_PUBLIC_API_BASE", "NUXT_PUBLIC_SITE_URL"]
+    },
+    "preview": {
+      "dependsOn": ["build"]
+    }
+  }
+}

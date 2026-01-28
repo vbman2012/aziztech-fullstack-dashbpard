@@ -1,0 +1,150 @@
+/**
+ * Authentication composable
+ * Manages user authentication state and operations
+ */
+import type {
+  LoginRequest,
+  RegisterRequest,
+  Token,
+  UserResponse
+} from '~/types/api'
+
+export const useAuth = () => {
+  const { apiFetch } = useApi()
+  const router = useRouter()
+
+  // Reactive state
+  const user = useState<UserResponse | null>('user', () => null)
+  const isAuthenticated = computed(() => !!user.value)
+  const isLoading = ref(false)
+
+  // Tokens
+  const accessToken = useCookie('access_token', {
+    maxAge: 60 * 30, // 30 minutes
+    sameSite: 'lax'
+  })
+  const refreshToken = useCookie('refresh_token', {
+    maxAge: 60 * 60 * 24 * 7, // 7 days
+    sameSite: 'lax'
+  })
+
+  /**
+   * Login user
+   */
+  const login = async (credentials: LoginRequest) => {
+    try {
+      isLoading.value = true
+
+      const data = await apiFetch<Token>('/auth/login', {
+        method: 'POST',
+        body: credentials
+      })
+
+      // Store tokens
+      accessToken.value = data.access_token
+      refreshToken.value = data.refresh_token
+
+      // Fetch user profile
+      await fetchUser()
+
+      // Redirect to dashboard
+      await router.push('/dashboard')
+
+      return { success: true }
+    } catch (error: any) {
+      return {
+        success: false,
+        error: error.data?.detail || 'Login failed'
+      }
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  /**
+   * Register new user
+   */
+  const register = async (data: RegisterRequest) => {
+    try {
+      isLoading.value = true
+
+      await apiFetch('/auth/register', {
+        method: 'POST',
+        body: data
+      })
+
+      // Auto-login after registration
+      return await login({
+        email: data.email,
+        password: data.password
+      })
+    } catch (error: any) {
+      return {
+        success: false,
+        error: error.data?.detail || 'Registration failed'
+      }
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  /**
+   * Logout user
+   */
+  const logout = async () => {
+    try {
+      await apiFetch('/auth/logout', { method: 'POST' })
+    } catch (error) {
+      // Ignore errors on logout
+    } finally {
+      // Clear tokens and user state
+      accessToken.value = null
+      refreshToken.value = null
+      user.value = null
+
+      // Redirect to login
+      await router.push('/login')
+    }
+  }
+
+  /**
+   * Fetch current user profile
+   */
+  const fetchUser = async () => {
+    try {
+      const data = await apiFetch<UserResponse>('/auth/me')
+      user.value = data
+      return data
+    } catch (error) {
+      user.value = null
+      throw error
+    }
+  }
+
+  /**
+   * Check if user has permission
+   */
+  const hasPermission = (permission: string): boolean => {
+    if (!user.value) { return false }
+    if (user.value.is_superuser) { return true }
+    // TODO: Check user permissions when API returns them
+    return false
+  }
+
+  /**
+   * Check if user is admin
+   */
+  const isAdmin = computed(() => user.value?.is_superuser || false)
+
+  return {
+    user,
+    isAuthenticated,
+    isLoading,
+    isAdmin,
+    login,
+    register,
+    logout,
+    fetchUser,
+    hasPermission
+  }
+}

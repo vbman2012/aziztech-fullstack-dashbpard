@@ -1,0 +1,37 @@
+{
+  "name": "@pdf-services/types",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.js"
+    },
+    "./datatable": {
+      "types": "./dist/datatable.d.ts",
+      "import": "./dist/datatable.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@pdf-services/typescript-config": "workspace:*",
+    "tsup": "^8.0.0",
+    "typescript": "^5.9.3"
+  }
+}

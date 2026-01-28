@@ -1,0 +1,40 @@
+{
+  "name": "pdf-services",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "turbo run build",
+    "build:web": "turbo run build --filter=@pdf-services/web",
+    "build:packages": "turbo run build --filter='./packages/*'",
+    "dev": "turbo run dev",
+    "dev:web": "turbo run dev --filter=@pdf-services/web",
+    "dev:packages": "turbo run dev --filter='./packages/*'",
+    "dev:api": "cd apps/api && uv run uvicorn app.main:app --reload --port 8000",
+    "dev:all": "concurrently \"pnpm dev:web\" \"pnpm dev:api\"",
+    "preview": "turbo run preview",
+    "preview:web": "turbo run preview --filter=@pdf-services/web",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint:fix",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:watch": "turbo run test:watch",
+    "clean": "turbo run clean && rm -rf node_modules .turbo",
+    "clean:turbo": "rm -rf .turbo && rm -rf apps/**/.turbo && rm -rf packages/**/.turbo",
+    "format": "prettier --write \"**/*.{ts,tsx,vue,js,jsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,vue,js,jsx,json,md}\"",
+    "api:install": "cd apps/api && uv sync",
+    "api:migrate": "cd apps/api && uv run alembic upgrade head",
+    "api:migrate:new": "cd apps/api && uv run alembic revision --autogenerate -m",
+    "prepare": "turbo run build --filter='./packages/*'"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prettier": "^3.5.3",
+    "turbo": "^2.5.3"
+  },
+  "packageManager": "pnpm@10.28.1",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
+  }
+}

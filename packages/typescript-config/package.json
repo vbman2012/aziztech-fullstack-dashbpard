@@ -1,0 +1,16 @@
+{
+  "name": "@pdf-services/typescript-config",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./base.json": "./base.json",
+    "./nuxt.json": "./nuxt.json",
+    "./library.json": "./library.json"
+  },
+  "files": [
+    "base.json",
+    "nuxt.json",
+    "library.json"
+  ]
+}
