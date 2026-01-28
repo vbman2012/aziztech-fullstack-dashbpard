@@ -80,12 +80,19 @@ pnpm dev:api
 
 ### Backend (API)
 
-| Command                | Description                              |
-| ---------------------- | ---------------------------------------- |
-| `pnpm dev:api`         | Start FastAPI dev server with hot reload |
-| `pnpm api:install`     | Install/sync Python dependencies         |
-| `pnpm api:migrate`     | Run database migrations                  |
-| `pnpm api:migrate:new` | Create new migration                     |
+| Command                 | Description                              |
+| ----------------------- | ---------------------------------------- |
+| `pnpm dev:api`          | Start FastAPI dev server with hot reload |
+| `pnpm lint:api`         | Lint API with Ruff                       |
+| `pnpm typecheck:api`    | Type check API with Pyright              |
+| `pnpm test:api`         | Run API tests with pytest                |
+| `pnpm test:cov`         | Run API tests with coverage              |
+| `pnpm format:api`       | Format API code with Ruff                |
+| `pnpm api:install`      | Install/sync Python dependencies         |
+| `pnpm api:migrate`      | Run database migrations                  |
+| `pnpm api:migrate:new`  | Create new migration                     |
+| `pnpm api:migrate:down` | Rollback last migration                  |
+| `pnpm api:db:reset`     | Reset database (delete + migrate)        |
 
 ### Packages
 

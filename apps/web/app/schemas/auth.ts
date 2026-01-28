@@ -32,11 +32,11 @@ export const registerSchema = z
     full_name: fullNameSchema,
     password: passwordSchema,
     confirmPassword: z.string().min(1, 'Please confirm your password'),
-    acceptTerms: z.boolean().refine((val) => val === true, {
+    acceptTerms: z.boolean().refine(val => val === true, {
       message: 'You must accept the terms and conditions'
     })
   })
-  .refine((data) => data.password === data.confirmPassword, {
+  .refine(data => data.password === data.confirmPassword, {
     message: 'Passwords do not match',
     path: ['confirmPassword']
   })
@@ -61,7 +61,7 @@ export const passwordResetSchema = z
     password: passwordSchema,
     confirmPassword: z.string().min(1, 'Please confirm your password')
   })
-  .refine((data) => data.password === data.confirmPassword, {
+  .refine(data => data.password === data.confirmPassword, {
     message: 'Passwords do not match',
     path: ['confirmPassword']
   })
@@ -77,11 +77,11 @@ export const changePasswordSchema = z
     newPassword: passwordSchema,
     confirmPassword: z.string().min(1, 'Please confirm your password')
   })
-  .refine((data) => data.newPassword === data.confirmPassword, {
+  .refine(data => data.newPassword === data.confirmPassword, {
     message: 'Passwords do not match',
     path: ['confirmPassword']
   })
-  .refine((data) => data.currentPassword !== data.newPassword, {
+  .refine(data => data.currentPassword !== data.newPassword, {
     message: 'New password must be different from current password',
     path: ['newPassword']
   })

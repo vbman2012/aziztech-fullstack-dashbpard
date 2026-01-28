@@ -1,4 +1,6 @@
 <script setup lang="ts" generic="T extends Record<string, any>">
+import { ref, computed } from 'vue'
+import { useI18n } from '#imports'
 import type {
   DataTableColumn,
   DataTableAction,
@@ -9,51 +11,54 @@ import type {
 } from '~/types/datatable'
 
 // Props
-const props = withDefaults(defineProps<{
-  data: T[]
-  columns: DataTableColumn<T>[]
-  rowKey?: keyof T | ((row: T) => string | number)
-  loading?: boolean
-  emptyText?: string
-  emptyIcon?: string
-  searchable?: boolean
-  filterable?: boolean
-  sortable?: boolean
-  selectable?: boolean
-  paginated?: boolean
-  exportable?: boolean
-  importable?: boolean
-  columnsToggle?: boolean
-  pageSize?: number
-  pageSizeOptions?: number[]
-  actions?: DataTableAction<T>[]
-  bulkActions?: DataTableBulkAction<T>[]
-  serverSide?: boolean
-  total?: number
-  striped?: boolean
-  hoverable?: boolean
-  bordered?: boolean
-  compact?: boolean
-  stickyHeader?: boolean
-}>(), {
-  rowKey: 'id' as any,
-  loading: false,
-  searchable: true,
-  filterable: true,
-  sortable: true,
-  selectable: true,
-  paginated: true,
-  exportable: true,
-  importable: false,
-  columnsToggle: true,
-  pageSize: 10,
-  pageSizeOptions: () => [5, 10, 25, 50, 100],
-  striped: false,
-  hoverable: true,
-  bordered: false,
-  compact: false,
-  stickyHeader: false
-})
+const props = withDefaults(
+  defineProps<{
+    data: T[]
+    columns: DataTableColumn<T>[]
+    rowKey?: keyof T | ((row: T) => string | number)
+    loading?: boolean
+    emptyText?: string
+    emptyIcon?: string
+    searchable?: boolean
+    filterable?: boolean
+    sortable?: boolean
+    selectable?: boolean
+    paginated?: boolean
+    exportable?: boolean
+    importable?: boolean
+    columnsToggle?: boolean
+    pageSize?: number
+    pageSizeOptions?: number[]
+    actions?: DataTableAction<T>[]
+    bulkActions?: DataTableBulkAction<T>[]
+    serverSide?: boolean
+    total?: number
+    striped?: boolean
+    hoverable?: boolean
+    bordered?: boolean
+    compact?: boolean
+    stickyHeader?: boolean
+  }>(),
+  {
+    rowKey: 'id' as any,
+    loading: false,
+    searchable: true,
+    filterable: true,
+    sortable: true,
+    selectable: true,
+    paginated: true,
+    exportable: true,
+    importable: false,
+    columnsToggle: true,
+    pageSize: 10,
+    pageSizeOptions: () => [5, 10, 25, 50, 100],
+    striped: false,
+    hoverable: true,
+    bordered: false,
+    compact: false,
+    stickyHeader: false
+  }
+)
 
 // Emits
 const emit = defineEmits<{
@@ -62,7 +67,7 @@ const emit = defineEmits<{
   (e: 'update:page', page: number): void
   (e: 'update:pageSize', size: number): void
   (e: 'update:search', search: string): void
-  (e: 'update:sort', sort: { column: string | null, direction: 'asc' | 'desc' | null }): void
+  (e: 'update:sort', sort: { column: string | null; direction: 'asc' | 'desc' | null }): void
   (e: 'update:filters', filters: FilterCondition[]): void
   (e: 'update:selected', selected: T[]): void
   (e: 'export', format: ExportFormat, selectedOnly: boolean): void
@@ -74,7 +79,7 @@ const { t } = useI18n()
 // Use composable
 const dataRef = computed(() => props.data)
 const columnsRef = computed(() => props.columns)
-const totalRef = computed(() => props.total)
+const totalRef = computed(() => props.total ?? 0)
 
 const {
   search,
@@ -122,13 +127,9 @@ const tableClasses = computed(() => ({
 
 const allColumns = computed(() => props.columns)
 
-const filterableColumns = computed(() =>
-  props.columns.filter(col => col.filterable !== false)
-)
+const filterableColumns = computed(() => props.columns.filter((col) => col.filterable !== false))
 
-const activeFiltersCount = computed(() =>
-  filters.value.length + (search.value ? 1 : 0)
-)
+const activeFiltersCount = computed(() => filters.value.length + (search.value ? 1 : 0))
 
 const selectedCount = computed(() => selection.value.selected.length)
 
@@ -138,13 +139,17 @@ const indeterminateState = computed(() => selection.value.indeterminate)
 
 const totalColumns = computed(() => {
   let count = visibleColumns.value.length
-  if (props.selectable) { count++ }
-  if (props.actions?.length) { count++ }
+  if (props.selectable) {
+    count++
+  }
+  if (props.actions?.length) {
+    count++
+  }
   return count
 })
 
 const pageSizeOptionsComputed = computed(() =>
-  props.pageSizeOptions.map(size => ({
+  props.pageSizeOptions.map((size) => ({
     label: String(size),
     value: size
   }))
@@ -169,17 +174,15 @@ function getCellValue(row: T, col: DataTableColumn<T>): any {
 
 function isSelected(row: T): boolean {
   const key = getRowKeyValue(row)
-  return selection.value.selected.some(s => getRowKeyValue(s) === key)
+  return selection.value.selected.some((s) => getRowKeyValue(s) === key)
 }
 
 function getVisibleActions(row: T): DataTableAction<T>[] {
-  return (props.actions || []).filter(action =>
-    action.show ? action.show(row) : true
-  )
+  return (props.actions || []).filter((action) => (action.show ? action.show(row) : true))
 }
 
 // Debounced search
-let searchTimeout: NodeJS.Timeout
+let searchTimeout: ReturnType<typeof setTimeout>
 function onSearchInput() {
   clearTimeout(searchTimeout)
   searchTimeout = setTimeout(() => {
@@ -226,9 +229,19 @@ function handleSetPage(page: number) {
   emit('update:page', page)
 }
 
-function handlePageSizeChange(size: number) {
-  setPageSize(size)
-  emit('update:pageSize', size)
+function handlePageSizeChange(value: unknown) {
+  let size: number | undefined
+  if (typeof value === 'string') {
+    size = parseInt(value, 10)
+  } else if (typeof value === 'number') {
+    size = value
+  } else if (typeof value === 'bigint') {
+    size = Number(value)
+  }
+  if (typeof size === 'number' && !isNaN(size)) {
+    setPageSize(size)
+    emit('update:pageSize', size)
+  }
 }
 
 function handleToggleColumn(columnId: string) {
@@ -251,7 +264,9 @@ function triggerImport() {
 async function handleImport(event: Event) {
   const target = event.target as HTMLInputElement
   const file = target.files?.[0]
-  if (!file) { return }
+  if (!file) {
+    return
+  }
 
   const result = await importData(file)
   importResult.value = result
@@ -266,7 +281,9 @@ async function handleRowAction(action: DataTableAction<T>, row: T) {
   if (action.confirm) {
     // You can implement a confirmation dialog here
     const confirmed = window.confirm(action.confirm.description)
-    if (!confirmed) { return }
+    if (!confirmed) {
+      return
+    }
   }
 
   await action.onClick(row)
@@ -275,7 +292,9 @@ async function handleRowAction(action: DataTableAction<T>, row: T) {
 async function handleBulkAction(action: DataTableBulkAction<T>) {
   if (action.confirm) {
     const confirmed = window.confirm(action.confirm.description)
-    if (!confirmed) { return }
+    if (!confirmed) {
+      return
+    }
   }
 
   await action.onClick(selection.value.selected)
@@ -311,7 +330,11 @@ defineExpose({
           variant="outline"
           color="neutral"
           icon="i-lucide-filter"
-          :label="activeFiltersCount > 0 ? `${$t('datatable.filters')} (${activeFiltersCount})` : $t('datatable.filters')"
+          :label="
+            activeFiltersCount > 0
+              ? `${$t('datatable.filters')} (${activeFiltersCount})`
+              : $t('datatable.filters')
+          "
           @click="showFilterPanel = !showFilterPanel"
         />
 
@@ -444,7 +467,9 @@ defineExpose({
     </Transition>
 
     <!-- Table -->
-    <div class="data-table-wrapper overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800">
+    <div
+      class="data-table-wrapper overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800"
+    >
       <table class="w-full text-sm">
         <!-- Header -->
         <thead class="bg-gray-50 dark:bg-gray-900" :class="{ 'sticky top-0 z-10': stickyHeader }">
@@ -464,7 +489,8 @@ defineExpose({
               :key="col.id"
               class="px-4 py-3 text-start font-medium text-gray-600 dark:text-gray-400"
               :class="{
-                'cursor-pointer hover:text-gray-900 dark:hover:text-white': col.sortable !== false && sortable,
+                'cursor-pointer hover:text-gray-900 dark:hover:text-white':
+                  col.sortable !== false && sortable,
                 [`text-${col.align}`]: col.align
               }"
               :style="col.width ? { width: col.width } : {}"
@@ -606,11 +632,13 @@ defineExpose({
         <template v-if="hasSelection">
           {{ $t('datatable.selectedCount', { count: selectedCount }) }} •
         </template>
-        {{ $t('datatable.showing', {
-          from: pagination.total === 0 ? 0 : (pagination.page - 1) * pagination.pageSize + 1,
-          to: Math.min(pagination.page * pagination.pageSize, pagination.total),
-          total: pagination.total
-        }) }}
+        {{
+          $t('datatable.showing', {
+            from: pagination.total === 0 ? 0 : (pagination.page - 1) * pagination.pageSize + 1,
+            to: Math.min(pagination.page * pagination.pageSize, pagination.total),
+            total: pagination.total
+          })
+        }}
       </div>
 
       <div class="flex items-center gap-4">
@@ -645,7 +673,9 @@ defineExpose({
           />
 
           <span class="px-3 text-sm text-gray-600 dark:text-gray-400">
-            {{ $t('datatable.pageOf', { page: pagination.page, total: pagination.totalPages || 1 }) }}
+            {{
+              $t('datatable.pageOf', { page: pagination.page, total: pagination.totalPages || 1 })
+            }}
           </span>
 
           <UButton
@@ -679,8 +709,7 @@ defineExpose({
           <div class="grid grid-cols-2 gap-4">
             <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
               <p class="text-2xl font-bold text-gray-900 dark:text-white">
-                {{ importResult?.totalRows || 0
-                }}
+                {{ importResult?.totalRows || 0 }}
               </p>
               <p class="text-sm text-gray-500">
                 {{ $t('datatable.totalRows') }}
@@ -697,9 +726,7 @@ defineExpose({
           </div>
 
           <div v-if="importResult?.errors?.length" class="space-y-2">
-            <p class="font-medium text-red-600">
-              {{ $t('datatable.importErrors') }}:
-            </p>
+            <p class="font-medium text-red-600">{{ $t('datatable.importErrors') }}:</p>
             <div class="max-h-40 overflow-y-auto space-y-1">
               <p v-for="error in importResult.errors" :key="error.row" class="text-sm text-red-600">
                 {{ $t('datatable.rowError', { row: error.row, message: error.message }) }}
@@ -723,20 +750,20 @@ defineExpose({
 <style scoped>
 .slide-down-enter-active,
 .slide-down-leave-active {
-    transition: all 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .slide-down-enter-from,
 .slide-down-leave-to {
-    opacity: 0;
-    transform: translateY(-10px);
+  opacity: 0;
+  transform: translateY(-10px);
 }
 
 .data-table--bordered .data-table-wrapper {
-    border: 1px solid var(--color-gray-200);
+  border: 1px solid var(--color-gray-200);
 }
 
 :deep(.dark) .data-table--bordered .data-table-wrapper {
-    border-color: var(--color-gray-800);
+  border-color: var(--color-gray-800);
 }
 </style>

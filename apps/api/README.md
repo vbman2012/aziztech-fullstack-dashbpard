@@ -5,18 +5,21 @@ Production-ready FastAPI backend with authentication, authorization, and role-ba
 ## Features
 
 ✅ **Authentication & Authorization**
+
 - JWT-based authentication with access and refresh tokens
 - Role-based access control (RBAC)
 - Fine-grained permissions system
 - Superuser support
 
 ✅ **User Management**
+
 - Complete CRUD operations
 - User registration and login
 - Profile management
 - Password hashing with bcrypt
 
 ✅ **Advanced Architecture**
+
 - Clean architecture with separation of concerns
 - SOLID principles
 - Type hints throughout
@@ -24,10 +27,18 @@ Production-ready FastAPI backend with authentication, authorization, and role-ba
 - Dependency injection
 
 ✅ **Security**
+
 - Password hashing (bcrypt)
 - JWT tokens (access + refresh)
 - CORS configuration
 - Permission-based access control
+
+✅ **Modern Tooling**
+
+- [Ruff](https://docs.astral.sh/ruff/) - Fast linting & formatting
+- [Pyright](https://github.com/microsoft/pyright) - Type checking
+- [Pytest](https://pytest.org/) - Testing with coverage
+- [uv](https://github.com/astral-sh/uv) - Fast package management
 
 ## Quick Start
 
@@ -44,12 +55,11 @@ nano .env
 ### 2. Install Dependencies
 
 ```bash
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+# Using uv (recommended)
+uv sync
 
-# Install dependencies
-pip install -r requirements.txt
+# Or from the monorepo root:
+pnpm api:install
 ```
 
 ### 3. Initialize Database
@@ -58,14 +68,14 @@ pip install -r requirements.txt
 
 ```bash
 # Initialize database with migrations and default data
-python scripts/init_db_with_migrations.py
+uv run python scripts/init_db_with_migrations.py
 ```
 
 **Using Direct Init (Development Only)**:
 
 ```bash
 # Initialize database with default data (no migrations)
-python -m app.db.init_db
+uv run python -m app.db.init_db
 ```
 
 **Using Interactive Manager**:
@@ -76,8 +86,9 @@ python -m app.db.init_db
 ```
 
 This creates:
+
 - Database tables via migrations
-- Default permissions (users:*, roles:*, permissions:*)
+- Default permissions (users:_, roles:_, permissions:\*)
 - Default roles (admin, user, moderator)
 - Superuser account (see .env for credentials)
 
@@ -93,6 +104,7 @@ chmod +x run.sh
 ```
 
 Server will be available at:
+
 - **API**: http://localhost:8000
 - **Swagger Docs**: http://localhost:8000/docs
 - **ReDoc**: http://localhost:8000/redoc
@@ -100,6 +112,7 @@ Server will be available at:
 ## Default Credentials
 
 After initialization, you can login with:
+
 - **Email**: admin@pdfservices.com
 - **Password**: changeme123
 
@@ -108,6 +121,7 @@ After initialization, you can login with:
 ## API Endpoints
 
 ### Authentication (`/api/v1/auth`)
+
 - `POST /register` - Register new user
 - `POST /login` - Login and get tokens
 - `POST /refresh` - Refresh access token
@@ -115,6 +129,7 @@ After initialization, you can login with:
 - `POST /logout` - Logout
 
 ### Users (`/api/v1/users`)
+
 - `GET /users` - List users (requires `users:read`)
 - `GET /users/me` - Get current user profile
 - `PATCH /users/me` - Update current user profile
@@ -127,6 +142,7 @@ After initialization, you can login with:
 ### Admin (`/api/v1/admin`)
 
 **Roles**:
+
 - `GET /admin/roles` - List roles (requires `roles:read`)
 - `GET /admin/roles/{id}` - Get role by ID
 - `POST /admin/roles` - Create role (requires `roles:create`)
@@ -134,6 +150,7 @@ After initialization, you can login with:
 - `DELETE /admin/roles/{id}` - Delete role (requires `roles:delete`)
 
 **Permissions**:
+
 - `GET /admin/permissions` - List permissions (requires `permissions:read`)
 - `GET /admin/permissions/{id}` - Get permission by ID
 - `POST /admin/permissions` - Create permission (superuser only)
@@ -173,11 +190,13 @@ api/
 Permissions follow the format: `resource:action`
 
 **Default Permissions**:
+
 - `users:create`, `users:read`, `users:update`, `users:delete`
 - `roles:create`, `roles:read`, `roles:update`, `roles:delete`
 - `permissions:read`
 
 **Default Roles**:
+
 - **admin**: Full user management access
 - **user**: Basic user (default for new users)
 - **moderator**: Read-only access to users and roles
@@ -220,6 +239,7 @@ curl -X GET "http://localhost:8000/api/v1/users" \
 See `.env.example` for all available configuration options.
 
 Key settings:
+
 - `SECRET_KEY` - JWT secret (change in production!)
 - `DATABASE_URL` - Database connection string
 - `ALLOWED_ORIGINS` - CORS allowed origins
@@ -290,6 +310,7 @@ python scripts/migrate.py downgrade
 ### Migration Workflow
 
 **Development**:
+
 1. Modify models in `app/models/`
 2. Generate migration: `python scripts/migrate.py create-auto "add email verification"`
 3. Review generated migration in `app/db/migrations/versions/`
@@ -297,6 +318,7 @@ python scripts/migrate.py downgrade
 5. Commit both model and migration files
 
 **Production**:
+
 1. Backup database
 2. Review pending migrations: `python scripts/migrate.py history`
 3. Apply migrations: `python scripts/migrate.py upgrade`
@@ -313,6 +335,7 @@ python scripts/migrate.py downgrade
 ### Migration Files
 
 Migrations are stored in `app/db/migrations/versions/` with timestamped filenames:
+
 ```
 2024_01_25_1234-abc123_initial_tables.py
 2024_01_26_0915-def456_add_permissions.py

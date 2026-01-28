@@ -2,7 +2,7 @@
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
   "globalDependencies": [".env", ".env.local"],
-  "globalEnv": ["NODE_ENV", "CI"],
+  "globalEnv": ["NODE_ENV", "CI", "DATABASE_URL", "SECRET_KEY"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
@@ -15,36 +15,48 @@
       "persistent": true,
       "dependsOn": ["^build"]
     },
+    "start": {
+      "cache": false,
+      "persistent": true,
+      "dependsOn": ["build"]
+    },
     "preview": {
       "cache": false,
       "persistent": true,
       "dependsOn": ["build"]
     },
     "lint": {
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "eslint.config.*"],
+      "inputs": ["$TURBO_DEFAULT$", "eslint.config.*", "ruff.toml", "pyproject.toml"],
       "outputs": []
     },
     "lint:fix": {
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "eslint.config.*"],
+      "inputs": ["$TURBO_DEFAULT$", "eslint.config.*", "ruff.toml"],
+      "outputs": []
+    },
+    "format": {
+      "cache": false,
+      "outputs": []
+    },
+    "format:check": {
+      "inputs": ["$TURBO_DEFAULT$"],
       "outputs": []
     },
     "typecheck": {
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "tsconfig.json"],
+      "inputs": ["$TURBO_DEFAULT$", "tsconfig.json", "pyrightconfig.json"],
       "outputs": []
     },
     "test": {
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "**/*.test.ts", "**/*.spec.ts"],
-      "outputs": ["coverage/**"],
+      "inputs": ["$TURBO_DEFAULT$", "**/*.test.ts", "**/*.spec.ts", "tests/**/*.py"],
+      "outputs": ["coverage/**", "htmlcov/**"],
       "outputLogs": "new-only"
     },
     "test:watch": {
       "cache": false,
-      "persistent": true,
-      "dependsOn": ["^build"]
+      "persistent": true
+    },
+    "test:cov": {
+      "inputs": ["$TURBO_DEFAULT$", "tests/**/*.py"],
+      "outputs": ["coverage/**", "htmlcov/**", ".coverage"]
     },
     "clean": {
       "cache": false
@@ -52,6 +64,12 @@
     "generate": {
       "dependsOn": ["^build"],
       "outputs": ["generated/**"]
+    },
+    "db:migrate": {
+      "cache": false
+    },
+    "db:migrate:new": {
+      "cache": false
     }
   }
 }

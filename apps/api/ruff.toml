@@ -1,0 +1,90 @@
+# Ruff Configuration
+# https://docs.astral.sh/ruff/configuration/
+
+# Exclude common directories
+exclude = [
+    ".git",
+    ".ruff_cache",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "*.pyc",
+    "app/db/migrations/versions",
+]
+
+# Target Python 3.12
+target-version = "py312"
+
+# Line length to match Black defaults
+line-length = 100
+
+# Enable fix suggestions
+fix = true
+
+[lint]
+# Enable rules
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # Pyflakes
+    "I",      # isort
+    "B",      # flake8-bugbear
+    "C4",     # flake8-comprehensions
+    "UP",     # pyupgrade
+    "ARG",    # flake8-unused-arguments
+    "SIM",    # flake8-simplify
+    "TCH",    # flake8-type-checking
+    "PTH",    # flake8-use-pathlib
+    "ERA",    # eradicate (commented-out code)
+    "PL",     # Pylint
+    "RUF",    # Ruff-specific rules
+]
+
+# Ignore specific rules
+ignore = [
+    "E501",    # line too long (handled by formatter)
+    "B008",    # do not perform function calls in argument defaults (FastAPI Depends)
+    "PLR0913", # too many arguments to function call
+    "PLR2004", # magic value used in comparison
+    "PLR0912", # too many branches
+    "PLR0915", # too many statements
+    "PLR0911", # too many return statements
+    "SIM102",  # nested if statements (sometimes clearer)
+]
+
+# Allow autofix for all enabled rules
+fixable = ["ALL"]
+unfixable = []
+
+[lint.per-file-ignores]
+# Tests can have unused arguments and magic values
+"tests/**/*.py" = ["ARG", "PLR2004"]
+# Migrations can have unused imports
+"app/db/migrations/**/*.py" = ["F401", "ERA001", "SIM210"]
+# FastAPI routers can have unused arguments (for auth dependencies)
+"app/routers/**/*.py" = ["ARG001"]
+# Main app lifespan can have unused app argument
+"app/main.py" = ["ARG001"]
+# Dependencies can raise without from
+"app/dependencies.py" = ["B904"]
+
+[lint.isort]
+known-first-party = ["app"]
+force-single-line = false
+combine-as-imports = true
+
+[format]
+# Use double quotes for strings
+quote-style = "double"
+
+# Indent with spaces
+indent-style = "space"
+
+# Unix-style line endings
+line-ending = "lf"
+
+# Enable auto-detection of magic trailing commas
+skip-magic-trailing-comma = false
+
+# Format docstrings
+docstring-code-format = true

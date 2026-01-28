@@ -21,7 +21,7 @@ useSeoMeta({
     </div>
 
     <UAlert
-      color="blue"
+      color="primary"
       variant="soft"
       title="Coming Soon"
       description="Role management interface is under development. You can manage roles via the API endpoints."

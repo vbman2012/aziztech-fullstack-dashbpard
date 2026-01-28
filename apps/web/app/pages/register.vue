@@ -124,14 +124,14 @@ const isValidUsername = computed(() => {
 // Form validation
 const isFormValid = computed(() => {
   return (
-    form.email
-    && isValidEmail.value
-    && form.username
-    && isValidUsername.value
-    && form.password
-    && form.password === confirmPassword.value
-    && form.password.length >= 8
-    && acceptTerms.value
+    form.email &&
+    isValidEmail.value &&
+    form.username &&
+    isValidUsername.value &&
+    form.password &&
+    form.password === confirmPassword.value &&
+    form.password.length >= 8 &&
+    acceptTerms.value
   )
 })
 
@@ -204,10 +204,30 @@ const handleRegister = async () => {
 }
 
 // Clear error when user starts typing
-watch(() => form.email, () => { errors.email = '' })
-watch(() => form.username, () => { errors.username = '' })
-watch(() => form.password, () => { errors.password = '' })
-watch(() => confirmPassword.value, () => { errors.confirmPassword = '' })
+watch(
+  () => form.email,
+  () => {
+    errors.email = ''
+  }
+)
+watch(
+  () => form.username,
+  () => {
+    errors.username = ''
+  }
+)
+watch(
+  () => form.password,
+  () => {
+    errors.password = ''
+  }
+)
+watch(
+  () => confirmPassword.value,
+  () => {
+    errors.confirmPassword = ''
+  }
+)
 </script>
 
 <template>
@@ -218,13 +238,16 @@ watch(() => confirmPassword.value, () => { errors.confirmPassword = '' })
     </div>
 
     <!-- Left side - Registration Form -->
-    <div class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-950">
+    <div
+      class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-950"
+    >
       <div class="w-full max-w-md space-y-8 py-12">
         <!-- Logo and Header -->
         <div class="text-center">
           <div class="flex justify-center mb-6">
             <div
-              class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg">
+              class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg"
+            >
               <UIcon name="i-lucide-file-text" class="w-6 h-6 text-white" />
             </div>
           </div>
@@ -237,27 +260,33 @@ watch(() => confirmPassword.value, () => { errors.confirmPassword = '' })
         </div>
 
         <!-- Registration Form Card -->
-        <UCard :ui="{
-          background: 'bg-white dark:bg-gray-900',
-          ring: 'ring-1 ring-gray-200 dark:ring-gray-800',
-          rounded: 'rounded-2xl',
-          shadow: 'shadow-xl',
-          body: {
-            padding: 'p-8 sm:p-10'
-          }
-        }" class="overflow-hidden">
-          <form class="space-y-5" @submit.prevent="handleRegister">
+        <UCard
+          class="overflow-hidden bg-white dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-gray-800 rounded-2xl shadow-xl"
+        >
+          <form class="space-y-5 p-8 sm:p-10" @submit.prevent="handleRegister">
             <!-- Email Input -->
             <div class="space-y-2 w-full">
               <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 Email Address
                 <span class="text-red-500">*</span>
               </label>
-              <UInput id="email" v-model="form.email" name="email" type="email" placeholder="you@example.com" size="xl"
-                :disabled="isLoading" autocomplete="email" icon="i-lucide-mail" class="w-full text-base h-12 px-4 py-3 ps-12" :ui="{
+              <UInput
+                id="email"
+                v-model="form.email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                size="xl"
+                :disabled="isLoading"
+                autocomplete="email"
+                icon="i-lucide-mail"
+                class="w-full text-base h-12 px-4 py-3 ps-12"
+                :ui="{
                   base: 'relative w-full block rounded-lg placeholder-gray-400 dark:placeholder-gray-500',
                   leadingIcon: 'flex-shrink-0 text-gray-400 dark:text-gray-500 ms-3.5 w-5 h-5'
-                }" @input="errors.email = ''" />
+                }"
+                @input="errors.email = ''"
+              />
               <p v-if="errors.email" class="text-sm text-red-500 dark:text-red-400">
                 {{ errors.email }}
               </p>
@@ -265,15 +294,30 @@ watch(() => confirmPassword.value, () => { errors.confirmPassword = '' })
 
             <!-- Username Input -->
             <div class="space-y-2 w-full">
-              <label for="username" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label
+                for="username"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
                 Username
                 <span class="text-red-500">*</span>
               </label>
-              <UInput id="username" v-model="form.username" name="username" type="text" placeholder="johndoe" size="xl"
-                :disabled="isLoading" autocomplete="username" icon="i-lucide-user" class="w-full text-base h-12 px-4 py-3 ps-12" :ui="{
+              <UInput
+                id="username"
+                v-model="form.username"
+                name="username"
+                type="text"
+                placeholder="johndoe"
+                size="xl"
+                :disabled="isLoading"
+                autocomplete="username"
+                icon="i-lucide-user"
+                class="w-full text-base h-12 px-4 py-3 ps-12"
+                :ui="{
                   base: 'relative w-full block rounded-lg placeholder-gray-400 dark:placeholder-gray-500',
                   leadingIcon: 'flex-shrink-0 text-gray-400 dark:text-gray-500 ms-3.5 w-5 h-5'
-                }" @input="errors.username = ''" />
+                }"
+                @input="errors.username = ''"
+              />
               <p v-if="errors.username" class="text-sm text-red-500 dark:text-red-400">
                 {{ errors.username }}
               </p>
@@ -281,40 +325,80 @@ watch(() => confirmPassword.value, () => { errors.confirmPassword = '' })
 
             <!-- Full Name Input -->
             <div class="space-y-2 w-full">
-              <label for="full_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label
+                for="full_name"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
                 Full Name
               </label>
-              <UInput id="full_name" v-model="form.full_name" name="full_name" type="text" placeholder="John Doe"
-                size="xl" :disabled="isLoading" autocomplete="name" icon="i-lucide-user-circle" class="w-full text-base h-12 px-4 py-3 ps-12" :ui="{
+              <UInput
+                id="full_name"
+                v-model="form.full_name"
+                name="full_name"
+                type="text"
+                placeholder="John Doe"
+                size="xl"
+                :disabled="isLoading"
+                autocomplete="name"
+                icon="i-lucide-user-circle"
+                class="w-full text-base h-12 px-4 py-3 ps-12"
+                :ui="{
                   base: 'relative w-full block rounded-lg placeholder-gray-400 dark:placeholder-gray-500',
                   leadingIcon: 'flex-shrink-0 text-gray-400 dark:text-gray-500 ms-3.5 w-5 h-5'
-                }" />
+                }"
+              />
             </div>
 
             <!-- Password Input -->
             <div class="space-y-2 w-full">
-              <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label
+                for="password"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
                 Password
                 <span class="text-red-500">*</span>
               </label>
-              <UInput id="password" v-model="form.password" name="password" :type="showPassword ? 'text' : 'password'"
-                placeholder="Enter your password" size="xl" :disabled="isLoading" autocomplete="new-password"
-                icon="i-lucide-lock" class="w-full text-base h-12 px-4 py-3 ps-12" :ui="{
+              <UInput
+                id="password"
+                v-model="form.password"
+                name="password"
+                :type="showPassword ? 'text' : 'password'"
+                placeholder="Enter your password"
+                size="xl"
+                :disabled="isLoading"
+                autocomplete="new-password"
+                icon="i-lucide-lock"
+                class="w-full text-base h-12 px-4 py-3 ps-12"
+                :ui="{
                   base: 'relative w-full block rounded-lg placeholder-gray-400 dark:placeholder-gray-500',
                   leadingIcon: 'flex-shrink-0 text-gray-400 dark:text-gray-500 ms-3.5 w-5 h-5'
-                }" @input="errors.password = ''">
+                }"
+                @input="errors.password = ''"
+              >
                 <template #trailing>
-                  <UButton :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'" color="neutral" variant="ghost"
-                    size="sm" :padded="false" class="hover:bg-transparent" @click="showPassword = !showPassword" />
+                  <UButton
+                    :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
+                    :padded="false"
+                    class="hover:bg-transparent"
+                    @click="showPassword = !showPassword"
+                  />
                 </template>
               </UInput>
 
               <!-- Password Strength Indicator -->
               <div v-if="form.password" class="space-y-2">
                 <div class="flex items-center gap-2">
-                  <div class="flex-1 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                    <div class="h-full transition-all duration-300" :class="passwordStrengthColor"
-                      :style="{ width: `${passwordStrengthPercent}%` }" />
+                  <div
+                    class="flex-1 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden"
+                  >
+                    <div
+                      class="h-full transition-all duration-300"
+                      :class="passwordStrengthColor"
+                      :style="{ width: `${passwordStrengthPercent}%` }"
+                    />
                   </div>
                   <span class="text-xs font-medium" :class="passwordStrengthTextColor">
                     {{ passwordStrengthText }}
@@ -332,20 +416,40 @@ watch(() => confirmPassword.value, () => { errors.confirmPassword = '' })
 
             <!-- Confirm Password Input -->
             <div class="space-y-2 w-full">
-              <label for="confirmPassword" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label
+                for="confirmPassword"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
                 Confirm Password
                 <span class="text-red-500">*</span>
               </label>
-              <UInput id="confirmPassword" v-model="confirmPassword" name="confirmPassword"
-                :type="showConfirmPassword ? 'text' : 'password'" placeholder="Confirm your password" size="xl"
-                :disabled="isLoading" autocomplete="new-password" icon="i-lucide-lock-keyhole" class="w-full text-base h-12 px-4 py-3 ps-12" :ui="{
+              <UInput
+                id="confirmPassword"
+                v-model="confirmPassword"
+                name="confirmPassword"
+                :type="showConfirmPassword ? 'text' : 'password'"
+                placeholder="Confirm your password"
+                size="xl"
+                :disabled="isLoading"
+                autocomplete="new-password"
+                icon="i-lucide-lock-keyhole"
+                class="w-full text-base h-12 px-4 py-3 ps-12"
+                :ui="{
                   base: 'relative w-full block rounded-lg placeholder-gray-400 dark:placeholder-gray-500',
                   leadingIcon: 'flex-shrink-0 text-gray-400 dark:text-gray-500 ms-3.5 w-5 h-5'
-                }" @input="errors.confirmPassword = ''">
+                }"
+                @input="errors.confirmPassword = ''"
+              >
                 <template #trailing>
-                  <UButton :icon="showConfirmPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'" color="neutral"
-                    variant="ghost" size="sm" :padded="false" class="hover:bg-transparent"
-                    @click="showConfirmPassword = !showConfirmPassword" />
+                  <UButton
+                    :icon="showConfirmPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
+                    :padded="false"
+                    class="hover:bg-transparent"
+                    @click="showConfirmPassword = !showConfirmPassword"
+                  />
                 </template>
               </UInput>
               <p v-if="errors.confirmPassword" class="text-sm text-red-500 dark:text-red-400">
@@ -355,19 +459,34 @@ watch(() => confirmPassword.value, () => { errors.confirmPassword = '' })
 
             <!-- Terms & Conditions -->
             <div class="pt-1">
-              <UCheckbox v-model="acceptTerms" :ui="{
-                label: 'text-sm text-gray-600 dark:text-gray-400'
-              }">
+              <UCheckbox
+                v-model="acceptTerms"
+                :ui="{
+                  label: 'text-sm text-gray-600 dark:text-gray-400'
+                }"
+              >
                 <template #label>
                   <span class="text-sm text-gray-600 dark:text-gray-400">
                     I agree to the
-                    <UButton variant="link" color="primary" :padded="false" size="sm" disabled
-                      class="text-sm font-medium">
+                    <UButton
+                      variant="link"
+                      color="primary"
+                      :padded="false"
+                      size="sm"
+                      disabled
+                      class="text-sm font-medium"
+                    >
                       Terms & Conditions
                     </UButton>
                     and
-                    <UButton variant="link" color="primary" :padded="false" size="sm" disabled
-                      class="text-sm font-medium">
+                    <UButton
+                      variant="link"
+                      color="primary"
+                      :padded="false"
+                      size="sm"
+                      disabled
+                      class="text-sm font-medium"
+                    >
                       Privacy Policy
                     </UButton>
                   </span>
@@ -376,14 +495,27 @@ watch(() => confirmPassword.value, () => { errors.confirmPassword = '' })
             </div>
 
             <!-- Error Alert -->
-            <UAlert v-if="error" color="error" variant="soft" icon="i-lucide-alert-circle" :title="error"
+            <UAlert
+              v-if="error"
+              color="error"
+              variant="soft"
+              icon="i-lucide-alert-circle"
+              :title="error"
               :close-button="{ icon: 'i-lucide-x', color: 'neutral', variant: 'ghost' }"
-              class="rounded-lg p-4" @close="error = null" />
+              class="rounded-lg p-4"
+              @close="error = null"
+            />
 
             <!-- Submit Button -->
-            <UButton type="submit" block size="xl" :loading="isLoading" :disabled="!isFormValid"
+            <UButton
+              type="submit"
+              block
+              size="xl"
+              :loading="isLoading"
+              :disabled="!isFormValid"
               icon="i-lucide-user-plus"
-              class="rounded-lg px-6 py-3.5 font-semibold text-base shadow-lg shadow-primary-500/20 hover:shadow-xl hover:shadow-primary-500/30 transition-all duration-200">
+              class="rounded-lg px-6 py-3.5 font-semibold text-base shadow-lg shadow-primary-500/20 hover:shadow-xl hover:shadow-primary-500/30 transition-all duration-200"
+            >
               Create Account
             </UButton>
           </form>
@@ -394,20 +526,32 @@ watch(() => confirmPassword.value, () => { errors.confirmPassword = '' })
               <div class="w-full border-t border-gray-200 dark:border-gray-800" />
             </div>
             <div class="relative flex justify-center text-sm">
-              <span class="px-2 bg-white dark:bg-gray-900 text-gray-500">
-                Or continue with
-              </span>
+              <span class="px-2 bg-white dark:bg-gray-900 text-gray-500"> Or continue with </span>
             </div>
           </div>
 
           <!-- Social Registration (Placeholder) -->
           <div class="grid grid-cols-2 gap-4">
-            <UButton color="neutral" variant="outline" block size="lg" icon="i-simple-icons-google" disabled
-              class="rounded-lg px-4 py-3 font-medium">
+            <UButton
+              color="neutral"
+              variant="outline"
+              block
+              size="lg"
+              icon="i-simple-icons-google"
+              disabled
+              class="rounded-lg px-4 py-3 font-medium"
+            >
               Google
             </UButton>
-            <UButton color="neutral" variant="outline" block size="lg" icon="i-simple-icons-github" disabled
-              class="rounded-lg px-4 py-3 font-medium">
+            <UButton
+              color="neutral"
+              variant="outline"
+              block
+              size="lg"
+              icon="i-simple-icons-github"
+              disabled
+              class="rounded-lg px-4 py-3 font-medium"
+            >
               GitHub
             </UButton>
           </div>
@@ -416,8 +560,14 @@ watch(() => confirmPassword.value, () => { errors.confirmPassword = '' })
           <div class="mt-8 text-center">
             <span class="text-sm text-gray-600 dark:text-gray-400">
               Already have an account?
-              <UButton to="/login" variant="link" color="primary" :padded="false" size="sm"
-                class="text-sm font-semibold">
+              <UButton
+                to="/login"
+                variant="link"
+                color="primary"
+                :padded="false"
+                size="sm"
+                class="text-sm font-semibold"
+              >
                 Sign in
               </UButton>
             </span>
@@ -428,11 +578,17 @@ watch(() => confirmPassword.value, () => { errors.confirmPassword = '' })
 
     <!-- Right side - Hero Section (Hidden on mobile) -->
     <div
-      class="hidden lg:flex lg:flex-1 bg-gradient-to-br from-primary-500 via-primary-600 to-primary-700 relative overflow-hidden">
+      class="hidden lg:flex lg:flex-1 bg-gradient-to-br from-primary-500 via-primary-600 to-primary-700 relative overflow-hidden"
+    >
       <!-- Background Pattern -->
       <div class="absolute inset-0 opacity-10">
-        <div class="absolute inset-0"
-          style="background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 0); background-size: 40px 40px;" />
+        <div
+          class="absolute inset-0"
+          style="
+            background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 0);
+            background-size: 40px 40px;
+          "
+        />
       </div>
 
       <!-- Content -->
@@ -440,20 +596,19 @@ watch(() => confirmPassword.value, () => { errors.confirmPassword = '' })
         <div class="max-w-md space-y-8 text-center">
           <!-- Icon -->
           <div class="flex justify-center">
-            <div class="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-sm flex items-center justify-center shadow-2xl">
+            <div
+              class="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-sm flex items-center justify-center shadow-2xl"
+            >
               <UIcon name="i-lucide-sparkles" class="w-10 h-10 text-white" />
             </div>
           </div>
 
           <!-- Heading -->
           <div class="space-y-4">
-            <h2 class="text-4xl font-bold leading-tight">
-              Start Your PDF Journey
-            </h2>
+            <h2 class="text-4xl font-bold leading-tight">Start Your PDF Journey</h2>
             <p class="text-lg text-primary-100 leading-relaxed">
-              Join thousands of users who trust PDF Services for their document management needs. Create, edit, and
-              manage
-              PDFs effortlessly.
+              Join thousands of users who trust PDF Services for their document management needs.
+              Create, edit, and manage PDFs effortlessly.
             </p>
           </div>
 
@@ -461,44 +616,35 @@ watch(() => confirmPassword.value, () => { errors.confirmPassword = '' })
           <div class="space-y-4 pt-4">
             <div class="flex items-center gap-3 text-left">
               <div
-                class="w-10 h-10 rounded-lg bg-white/10 backdrop-blur-sm flex items-center justify-center flex-shrink-0">
+                class="w-10 h-10 rounded-lg bg-white/10 backdrop-blur-sm flex items-center justify-center flex-shrink-0"
+              >
                 <UIcon name="i-lucide-shield-check" class="w-5 h-5" />
               </div>
               <div>
-                <p class="font-semibold">
-                  Secure & Private
-                </p>
-                <p class="text-sm text-primary-100">
-                  Your documents are encrypted end-to-end
-                </p>
+                <p class="font-semibold">Secure & Private</p>
+                <p class="text-sm text-primary-100">Your documents are encrypted end-to-end</p>
               </div>
             </div>
             <div class="flex items-center gap-3 text-left">
               <div
-                class="w-10 h-10 rounded-lg bg-white/10 backdrop-blur-sm flex items-center justify-center flex-shrink-0">
+                class="w-10 h-10 rounded-lg bg-white/10 backdrop-blur-sm flex items-center justify-center flex-shrink-0"
+              >
                 <UIcon name="i-lucide-zap" class="w-5 h-5" />
               </div>
               <div>
-                <p class="font-semibold">
-                  Lightning Fast
-                </p>
-                <p class="text-sm text-primary-100">
-                  Process documents in seconds
-                </p>
+                <p class="font-semibold">Lightning Fast</p>
+                <p class="text-sm text-primary-100">Process documents in seconds</p>
               </div>
             </div>
             <div class="flex items-center gap-3 text-left">
               <div
-                class="w-10 h-10 rounded-lg bg-white/10 backdrop-blur-sm flex items-center justify-center flex-shrink-0">
+                class="w-10 h-10 rounded-lg bg-white/10 backdrop-blur-sm flex items-center justify-center flex-shrink-0"
+              >
                 <UIcon name="i-lucide-globe" class="w-5 h-5" />
               </div>
               <div>
-                <p class="font-semibold">
-                  Access Anywhere
-                </p>
-                <p class="text-sm text-primary-100">
-                  Work from any device, anytime
-                </p>
+                <p class="font-semibold">Access Anywhere</p>
+                <p class="text-sm text-primary-100">Work from any device, anytime</p>
               </div>
             </div>
           </div>

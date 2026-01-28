@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, reactive } from 'vue'
+import { useAuth, useApi, useSeoMeta, definePageMeta } from '#imports'
 import type { UserResponse } from '~/types/api'
 
 definePageMeta({
@@ -14,17 +16,21 @@ useSeoMeta({
 const { user } = useAuth()
 const { useApiFetch } = useApi()
 
+interface UsersResponse {
+  items: UserResponse[]
+}
+
 // Fetch recent users
-const { data: usersData, pending } = await useApiFetch<{ items: UserResponse[] }>('/users', {
+const { data: usersData, pending } = await useApiFetch<UsersResponse>('/users', {
   query: { limit: 5 }
 })
 
-const recentUsers = computed(() => usersData.value?.items || [])
+const recentUsers = computed(() => (usersData.value as UsersResponse | null)?.items ?? [])
 
 // Mock stats (you can fetch these from your API)
 const stats = reactive({
   totalUsers: recentUsers.value.length || 0,
-  activeUsers: recentUsers.value.filter(u => u.is_active).length || 0,
+  activeUsers: recentUsers.value.filter((u: UserResponse) => u.is_active).length || 0,
   totalRoles: 3,
   totalPermissions: 9
 })
@@ -33,9 +39,7 @@ const stats = reactive({
 <template>
   <div>
     <div class="mb-6">
-      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-        Dashboard
-      </h1>
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
       <p class="mt-2 text-gray-600 dark:text-gray-400">
         Welcome back, {{ user?.full_name || user?.username }}
       </p>
@@ -46,9 +50,7 @@ const stats = reactive({
       <UCard>
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-              Total Users
-            </p>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Total Users</p>
             <p class="text-2xl font-bold text-gray-900 dark:text-white">
               {{ stats.totalUsers }}
             </p>
@@ -60,9 +62,7 @@ const stats = reactive({
       <UCard>
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-              Active Users
-            </p>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Active Users</p>
             <p class="text-2xl font-bold text-gray-900 dark:text-white">
               {{ stats.activeUsers }}
             </p>
@@ -74,9 +74,7 @@ const stats = reactive({
       <UCard>
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-              Total Roles
-            </p>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Total Roles</p>
             <p class="text-2xl font-bold text-gray-900 dark:text-white">
               {{ stats.totalRoles }}
             </p>
@@ -88,9 +86,7 @@ const stats = reactive({
       <UCard>
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-              Permissions
-            </p>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Permissions</p>
             <p class="text-2xl font-bold text-gray-900 dark:text-white">
               {{ stats.totalPermissions }}
             </p>
@@ -104,9 +100,7 @@ const stats = reactive({
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <UCard>
         <template #header>
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-            Recent Users
-          </h2>
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Recent Users</h2>
         </template>
 
         <div v-if="pending" class="space-y-3">
@@ -130,15 +124,13 @@ const stats = reactive({
                 </p>
               </div>
             </div>
-            <UBadge :color="user.is_active ? 'green' : 'gray'" variant="soft">
+            <UBadge :color="user.is_active ? 'success' : 'neutral'" variant="soft">
               {{ user.is_active ? 'Active' : 'Inactive' }}
             </UBadge>
           </div>
         </div>
 
-        <div v-else class="text-center py-8 text-gray-500 dark:text-gray-400">
-          No recent users
-        </div>
+        <div v-else class="text-center py-8 text-gray-500 dark:text-gray-400">No recent users</div>
 
         <template #footer>
           <UButton
@@ -154,9 +146,7 @@ const stats = reactive({
 
       <UCard>
         <template #header>
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-            Quick Actions
-          </h2>
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Quick Actions</h2>
         </template>
 
         <div class="space-y-2">
@@ -172,7 +162,7 @@ const stats = reactive({
           <UButton
             to="/dashboard/roles?action=create"
             block
-            color="gray"
+            color="neutral"
             variant="soft"
             icon="i-lucide-shield-plus"
           >
@@ -182,7 +172,7 @@ const stats = reactive({
           <UButton
             to="/dashboard/settings"
             block
-            color="gray"
+            color="neutral"
             variant="soft"
             icon="i-lucide-settings"
           >

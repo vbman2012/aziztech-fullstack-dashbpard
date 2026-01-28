@@ -3,6 +3,8 @@
  * Comprehensive type definitions for the reusable DataTable component
  */
 
+import type { Ref, ComputedRef } from 'vue'
+
 // Column definition for the table
 export interface DataTableColumn<T = any> {
   id: string
@@ -18,7 +20,7 @@ export interface DataTableColumn<T = any> {
   // Filter type for advanced filtering
   filterType?: 'text' | 'select' | 'date' | 'daterange' | 'number' | 'boolean'
   // Options for select filter type
-  filterOptions?: { label: string, value: any }[]
+  filterOptions?: { label: string; value: any }[]
   // Export formatter
   exportFormatter?: (value: any, row: T) => string
 }
@@ -33,20 +35,20 @@ export interface SortState {
 }
 
 // Filter operator
-export type FilterOperator
-  = | 'equals'
-    | 'contains'
-    | 'startsWith'
-    | 'endsWith'
-    | 'gt'
-    | 'gte'
-    | 'lt'
-    | 'lte'
-    | 'between'
-    | 'in'
-    | 'notIn'
-    | 'isEmpty'
-    | 'isNotEmpty'
+export type FilterOperator =
+  | 'equals'
+  | 'contains'
+  | 'startsWith'
+  | 'endsWith'
+  | 'gt'
+  | 'gte'
+  | 'lt'
+  | 'lte'
+  | 'between'
+  | 'in'
+  | 'notIn'
+  | 'isEmpty'
+  | 'isNotEmpty'
 
 // Filter condition
 export interface FilterCondition {
@@ -76,14 +78,7 @@ export interface DataTableAction<T = any> {
   id: string
   label: string
   icon?: string
-  color?:
-    | 'primary'
-    | 'secondary'
-    | 'success'
-    | 'warning'
-    | 'error'
-    | 'info'
-    | 'neutral'
+  color?: 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' | 'neutral'
   variant?: 'solid' | 'outline' | 'soft' | 'ghost' | 'link'
   // Show condition - return false to hide action for specific row
   show?: (row: T) => boolean
@@ -105,14 +100,7 @@ export interface DataTableBulkAction<T = any> {
   id: string
   label: string
   icon?: string
-  color?:
-    | 'primary'
-    | 'secondary'
-    | 'success'
-    | 'warning'
-    | 'error'
-    | 'info'
-    | 'neutral'
+  color?: 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' | 'neutral'
   variant?: 'solid' | 'outline' | 'soft' | 'ghost' | 'link'
   // Minimum selection required
   minSelection?: number
@@ -144,10 +132,7 @@ export interface ImportOptions {
   accept?: string[]
   maxSize?: number // in bytes
   validateRow?: (row: Record<string, any>, index: number) => boolean | string
-  transformRow?: (
-    row: Record<string, any>,
-    index: number
-  ) => Record<string, any>
+  transformRow?: (row: Record<string, any>, index: number) => Record<string, any>
 }
 
 // Import result
@@ -155,7 +140,7 @@ export interface ImportResult {
   success: boolean
   totalRows: number
   importedRows: number
-  errors: { row: number, message: string }[]
+  errors: { row: number; message: string }[]
   data: Record<string, any>[]
 }
 

@@ -1,4 +1,14 @@
 <script setup lang="ts">
+import { ref, computed, reactive } from 'vue'
+import {
+  useI18n,
+  useAuth,
+  useApi,
+  useToast,
+  navigateTo,
+  useSeoMeta,
+  definePageMeta
+} from '#imports'
 import type { UserResponse, UserCreate, UserListResponse } from '~/types/api'
 import type { DataTableColumn, DataTableAction, DataTableBulkAction } from '~/types/datatable'
 
@@ -20,7 +30,11 @@ const toast = useToast()
 
 const selectedUsers = ref<UserResponse[]>([])
 
-const { data: usersData, pending, refresh } = await useApiFetch<UserListResponse>('/users', {
+const {
+  data: usersData,
+  pending,
+  refresh
+} = await useApiFetch<UserListResponse>('/users', {
   query: {
     skip: 0,
     limit: 100 // Get all for client-side pagination
@@ -64,7 +78,7 @@ const columns = computed<DataTableColumn<UserResponse>[]>(() => [
     sortable: true,
     filterable: true,
     filterType: 'date',
-    exportFormatter: value => formatDate(value)
+    exportFormatter: (value) => formatDate(value)
   }
 ])
 
@@ -74,13 +88,17 @@ const rowActions = computed<DataTableAction<UserResponse>[]>(() => [
     id: 'view',
     label: t('common.view') || 'View',
     icon: 'i-lucide-eye',
-    onClick: row => navigateTo(`/dashboard/users/${row.id}`)
+    onClick: async (row) => {
+      await navigateTo(`/dashboard/users/${row.id}`)
+    }
   },
   {
     id: 'edit',
     label: t('common.edit'),
     icon: 'i-lucide-pencil',
-    onClick: row => navigateTo(`/dashboard/users/${row.id}?mode=edit`)
+    onClick: async (row) => {
+      await navigateTo(`/dashboard/users/${row.id}?mode=edit`)
+    }
   },
   {
     id: 'toggle-status',
@@ -246,11 +264,7 @@ const deleteUser = async (user: UserResponse) => {
 
 const bulkDeleteUsers = async (users: UserResponse[]) => {
   try {
-    await Promise.all(
-      users.map(user =>
-        apiFetch(`/users/${user.id}`, { method: 'DELETE' })
-      )
-    )
+    await Promise.all(users.map((user) => apiFetch(`/users/${user.id}`, { method: 'DELETE' })))
 
     toast.add({
       title: t('users.deleteSuccess'),
@@ -270,7 +284,7 @@ const bulkDeleteUsers = async (users: UserResponse[]) => {
 const bulkUpdateStatus = async (users: UserResponse[], status: boolean) => {
   try {
     await Promise.all(
-      users.map(user =>
+      users.map((user) =>
         apiFetch(`/users/${user.id}`, {
           method: 'PATCH',
           body: { is_active: status }
@@ -369,7 +383,7 @@ const bulkUpdateStatus = async (users: UserResponse[], status: boolean) => {
           variant="ghost"
           color="neutral"
           icon="i-lucide-refresh-cw"
-          @click="refresh"
+          @click="() => refresh()"
         >
           {{ $t('common.refresh') || 'Refresh' }}
         </UButton>
@@ -405,17 +419,14 @@ const bulkUpdateStatus = async (users: UserResponse[], status: boolean) => {
           <UFormField :label="$t('users.status')">
             <div class="flex items-center gap-2">
               <USwitch v-model="newUser.is_active" />
-              <span class="text-sm">{{ newUser.is_active ? $t('users.active') : $t('users.inactive') }}</span>
+              <span class="text-sm">{{
+                newUser.is_active ? $t('users.active') : $t('users.inactive')
+              }}</span>
             </div>
           </UFormField>
 
           <div class="flex justify-end gap-2">
-            <UButton
-              type="button"
-              variant="ghost"
-              color="neutral"
-              @click="showCreateModal = false"
-            >
+            <UButton type="button" variant="ghost" color="neutral" @click="showCreateModal = false">
               {{ $t('common.cancel') }}
             </UButton>
             <UButton type="submit" :loading="creating">

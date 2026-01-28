@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ref, reactive, computed } from 'vue'
+import { useRoute, useRouter, useToast, useApi, useSeoMeta, definePageMeta } from '#imports'
 import type { UserResponse, UserUpdate } from '~/types/api'
 
 definePageMeta({
@@ -13,7 +15,11 @@ const toast = useToast()
 
 const userId = computed(() => route.params.id as string)
 
-const { data: userData, pending, refresh } = await useApiFetch<UserResponse>(`/users/${userId.value}`)
+const {
+  data: userData,
+  pending,
+  refresh
+} = await useApiFetch<UserResponse>(`/users/${userId.value}`)
 
 useSeoMeta({
   title: computed(() => userData.value?.username || 'User Details')
@@ -37,7 +43,7 @@ const startEdit = () => {
 
 const cancelEdit = () => {
   isEditing.value = false
-  Object.keys(editForm).forEach(key => delete editForm[key as keyof UserUpdate])
+  Object.keys(editForm).forEach((key) => delete editForm[key as keyof UserUpdate])
 }
 
 const handleUpdate = async () => {
@@ -50,7 +56,7 @@ const handleUpdate = async () => {
 
     toast.add({
       title: 'User updated successfully',
-      color: 'green'
+      color: 'success'
     })
 
     isEditing.value = false
@@ -59,7 +65,7 @@ const handleUpdate = async () => {
     toast.add({
       title: 'Failed to update user',
       description: error.data?.detail || 'An error occurred',
-      color: 'red'
+      color: 'error'
     })
   } finally {
     updating.value = false
@@ -67,7 +73,9 @@ const handleUpdate = async () => {
 }
 
 const toggleStatus = async () => {
-  if (!userData.value) { return }
+  if (!userData.value) {
+    return
+  }
 
   try {
     await apiFetch(`/users/${userId.value}`, {
@@ -77,7 +85,7 @@ const toggleStatus = async () => {
 
     toast.add({
       title: 'User status updated',
-      color: 'green'
+      color: 'success'
     })
 
     refresh()
@@ -85,15 +93,21 @@ const toggleStatus = async () => {
     toast.add({
       title: 'Failed to update status',
       description: error.data?.detail || 'An error occurred',
-      color: 'red'
+      color: 'error'
     })
   }
 }
 
 const handleDelete = async () => {
-  if (!userData.value) { return }
+  if (!userData.value) {
+    return
+  }
 
-  if (!confirm(`Are you sure you want to delete ${userData.value.username}? This action cannot be undone.`)) {
+  if (
+    !confirm(
+      `Are you sure you want to delete ${userData.value.username}? This action cannot be undone.`
+    )
+  ) {
     return
   }
 
@@ -104,7 +118,7 @@ const handleDelete = async () => {
 
     toast.add({
       title: 'User deleted successfully',
-      color: 'green'
+      color: 'success'
     })
 
     router.push('/dashboard/users')
@@ -112,7 +126,7 @@ const handleDelete = async () => {
     toast.add({
       title: 'Failed to delete user',
       description: error.data?.detail || 'An error occurred',
-      color: 'red'
+      color: 'error'
     })
   }
 }
@@ -134,7 +148,7 @@ const formatDate = (date: string) => {
       <UButton
         to="/dashboard/users"
         variant="ghost"
-        color="gray"
+        color="neutral"
         icon="i-lucide-arrow-left"
         class="mb-4"
       >
@@ -151,7 +165,7 @@ const formatDate = (date: string) => {
           </p>
         </div>
 
-        <UBadge :color="userData?.is_active ? 'green' : 'gray'" variant="soft" size="lg">
+        <UBadge :color="userData?.is_active ? 'success' : 'neutral'" variant="soft" size="lg">
           {{ userData?.is_active ? 'Active' : 'Inactive' }}
         </UBadge>
       </div>
@@ -167,13 +181,11 @@ const formatDate = (date: string) => {
         <UCard>
           <template #header>
             <div class="flex items-center justify-between">
-              <h2 class="text-lg font-semibold">
-                User Information
-              </h2>
+              <h2 class="text-lg font-semibold">User Information</h2>
               <UButton
                 v-if="!isEditing"
                 variant="ghost"
-                color="gray"
+                color="neutral"
                 icon="i-lucide-pencil"
                 @click="startEdit"
               >
@@ -203,15 +215,8 @@ const formatDate = (date: string) => {
             </UFormField>
 
             <div class="flex gap-2">
-              <UButton type="submit" :loading="updating">
-                Save Changes
-              </UButton>
-              <UButton
-                type="button"
-                variant="ghost"
-                color="gray"
-                @click="cancelEdit"
-              >
+              <UButton type="submit" :loading="updating"> Save Changes </UButton>
+              <UButton type="button" variant="ghost" color="neutral" @click="cancelEdit">
                 Cancel
               </UButton>
             </div>
@@ -219,51 +224,39 @@ const formatDate = (date: string) => {
 
           <dl v-else class="space-y-4">
             <div>
-              <dt class="text-sm text-gray-600 dark:text-gray-400">
-                Username
-              </dt>
+              <dt class="text-sm text-gray-600 dark:text-gray-400">Username</dt>
               <dd class="mt-1 text-gray-900 dark:text-white">
                 {{ userData.username }}
               </dd>
             </div>
             <div>
-              <dt class="text-sm text-gray-600 dark:text-gray-400">
-                Email
-              </dt>
+              <dt class="text-sm text-gray-600 dark:text-gray-400">Email</dt>
               <dd class="mt-1 text-gray-900 dark:text-white">
                 {{ userData.email }}
               </dd>
             </div>
             <div>
-              <dt class="text-sm text-gray-600 dark:text-gray-400">
-                Full Name
-              </dt>
+              <dt class="text-sm text-gray-600 dark:text-gray-400">Full Name</dt>
               <dd class="mt-1 text-gray-900 dark:text-white">
                 {{ userData.full_name || '—' }}
               </dd>
             </div>
             <div>
-              <dt class="text-sm text-gray-600 dark:text-gray-400">
-                Account Type
-              </dt>
+              <dt class="text-sm text-gray-600 dark:text-gray-400">Account Type</dt>
               <dd class="mt-1">
-                <UBadge :color="userData.is_superuser ? 'red' : 'blue'" variant="soft">
+                <UBadge :color="userData.is_superuser ? 'error' : 'primary'" variant="soft">
                   {{ userData.is_superuser ? 'Superuser' : 'Regular User' }}
                 </UBadge>
               </dd>
             </div>
             <div>
-              <dt class="text-sm text-gray-600 dark:text-gray-400">
-                Created
-              </dt>
+              <dt class="text-sm text-gray-600 dark:text-gray-400">Created</dt>
               <dd class="mt-1 text-gray-900 dark:text-white">
                 {{ formatDate(userData.created_at) }}
               </dd>
             </div>
             <div>
-              <dt class="text-sm text-gray-600 dark:text-gray-400">
-                Last Updated
-              </dt>
+              <dt class="text-sm text-gray-600 dark:text-gray-400">Last Updated</dt>
               <dd class="mt-1 text-gray-900 dark:text-white">
                 {{ formatDate(userData.updated_at) }}
               </dd>
@@ -274,9 +267,7 @@ const formatDate = (date: string) => {
         <!-- Permissions Card (if you implement permissions endpoint) -->
         <UCard>
           <template #header>
-            <h2 class="text-lg font-semibold">
-              Permissions
-            </h2>
+            <h2 class="text-lg font-semibold">Permissions</h2>
           </template>
 
           <p class="text-gray-600 dark:text-gray-400">
@@ -289,25 +280,18 @@ const formatDate = (date: string) => {
       <div class="space-y-6">
         <UCard>
           <template #header>
-            <h2 class="text-lg font-semibold">
-              Actions
-            </h2>
+            <h2 class="text-lg font-semibold">Actions</h2>
           </template>
 
           <div class="space-y-2">
-            <UButton
-              block
-              variant="soft"
-              color="blue"
-              icon="i-lucide-mail"
-            >
+            <UButton block variant="soft" color="primary" icon="i-lucide-mail">
               Send Email
             </UButton>
 
             <UButton
               block
               variant="soft"
-              :color="userData.is_active ? 'orange' : 'green'"
+              :color="userData.is_active ? 'warning' : 'success'"
               :icon="userData.is_active ? 'i-lucide-user-x' : 'i-lucide-user-check'"
               @click="toggleStatus"
             >
@@ -317,7 +301,7 @@ const formatDate = (date: string) => {
             <UButton
               block
               variant="soft"
-              color="red"
+              color="error"
               icon="i-lucide-trash-2"
               @click="handleDelete"
             >
@@ -330,7 +314,7 @@ const formatDate = (date: string) => {
 
     <UAlert
       v-else
-      color="red"
+      color="error"
       variant="soft"
       title="User not found"
       description="The requested user could not be found."

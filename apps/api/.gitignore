@@ -8,3 +8,36 @@ wheels/
 
 # Virtual environments
 .venv
+venv/
+.env
+
+# Test & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.cover
+
+# Type checking
+.mypy_cache/
+.pyright/
+
+# Linting
+.ruff_cache/
+
+# IDE
+.idea/
+*.sw?
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Turborepo
+.turbo/
+
+# Secrets (keep .env.example)
+.env.local
+.env.*.local
+

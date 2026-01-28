@@ -3,6 +3,9 @@
  * Provides reactive state management and utilities for DataTable component
  */
 
+import { ref, computed, watch, isRef, unref } from 'vue'
+import type { Ref, ComputedRef } from 'vue'
+import { useI18n } from '#imports'
 import type {
   DataTableColumn,
   SortState,
@@ -22,7 +25,7 @@ export interface UseDataTableOptions<T> {
   rowKey?: keyof T | ((row: T) => string | number)
   initialPageSize?: number
   serverSide?: boolean
-  total?: Ref<number>
+  total?: Ref<number> | ComputedRef<number>
 }
 
 export function useDataTable<T extends Record<string, any>>(
@@ -62,12 +65,11 @@ export function useDataTable<T extends Record<string, any>>(
   }) as Ref<SelectionState<T>>
 
   // Columns with visibility
-  const columnsRef = isRef(initialColumns)
-    ? initialColumns
-    : ref(initialColumns)
-  const visibleColumns = computed(() =>
-    columnsRef.value.filter(col => col.visible !== false)
-  )
+  const columnsRef = isRef(initialColumns) ? initialColumns : ref(initialColumns)
+  const visibleColumns = computed(() => {
+    const cols = columnsRef.value as DataTableColumn<T>[]
+    return cols.filter((col) => col.visible !== false)
+  })
 
   // Get row key value
   const getRowKey = (row: T): string | number => {
@@ -79,26 +81,33 @@ export function useDataTable<T extends Record<string, any>>(
 
   // Filter data based on search and filters
   const filteredData = computed(() => {
-    if (serverSide) { return unref(data) }
+    if (serverSide) {
+      return unref(data)
+    }
 
     let result = [...unref(data)]
+    const cols = columnsRef.value as DataTableColumn<T>[]
 
     // Apply search
     if (search.value) {
       const searchLower = search.value.toLowerCase()
-      result = result.filter((row) => {
-        return columnsRef.value.some((col) => {
-          if (col.filterable === false) { return false }
+      result = result.filter((row: T) => {
+        return cols.some((col) => {
+          if (col.filterable === false) {
+            return false
+          }
           const value = row[col.key as keyof T]
-          if (value == null) { return false }
+          if (value == null) {
+            return false
+          }
           return String(value).toLowerCase().includes(searchLower)
         })
       })
     }
 
     // Apply filters
-    filters.value.forEach((filter) => {
-      result = result.filter((row) => {
+    filters.value.forEach((filter: FilterCondition) => {
+      result = result.filter((row: T) => {
         const value = row[filter.column as keyof T]
         return applyFilter(value, filter)
       })
@@ -109,8 +118,12 @@ export function useDataTable<T extends Record<string, any>>(
 
   // Sort data
   const sortedData = computed(() => {
-    if (serverSide) { return filteredData.value }
-    if (!sort.value.column || !sort.value.direction) { return filteredData.value }
+    if (serverSide) {
+      return filteredData.value
+    }
+    if (!sort.value.column || !sort.value.direction) {
+      return filteredData.value
+    }
 
     const { column } = sort.value
     const { direction } = sort.value
@@ -119,24 +132,33 @@ export function useDataTable<T extends Record<string, any>>(
       const aVal = a[column as keyof T]
       const bVal = b[column as keyof T]
 
-      if (aVal == null && bVal == null) { return 0 }
-      if (aVal == null) { return direction === 'asc' ? -1 : 1 }
-      if (bVal == null) { return direction === 'asc' ? 1 : -1 }
+      if (aVal == null && bVal == null) {
+        return 0
+      }
+      if (aVal == null) {
+        return direction === 'asc' ? -1 : 1
+      }
+      if (bVal == null) {
+        return direction === 'asc' ? 1 : -1
+      }
 
       if (typeof aVal === 'string' && typeof bVal === 'string') {
-        return direction === 'asc'
-          ? aVal.localeCompare(bVal)
-          : bVal.localeCompare(aVal)
+        return direction === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal)
       }
 
       if (typeof aVal === 'number' && typeof bVal === 'number') {
         return direction === 'asc' ? aVal - bVal : bVal - aVal
       }
 
-      if (aVal instanceof Date && bVal instanceof Date) {
-        return direction === 'asc'
-          ? aVal.getTime() - bVal.getTime()
-          : bVal.getTime() - aVal.getTime()
+      // Check for Date objects using Object.prototype.toString
+      if (typeof aVal === 'object' && aVal !== null && typeof bVal === 'object' && bVal !== null) {
+        const aToString = Object.prototype.toString.call(aVal)
+        const bToString = Object.prototype.toString.call(bVal)
+        if (aToString === '[object Date]' && bToString === '[object Date]') {
+          const aTime = (aVal as unknown as Date).getTime()
+          const bTime = (bVal as unknown as Date).getTime()
+          return direction === 'asc' ? aTime - bTime : bTime - aTime
+        }
       }
 
       return 0
@@ -149,17 +171,12 @@ export function useDataTable<T extends Record<string, any>>(
   // Update pagination total
   watch(
     () => (serverSide ? serverTotal?.value : filteredData.value.length),
-    (newTotal) => {
+    (newTotal: number | undefined) => {
       pagination.value.total = newTotal || 0
-      pagination.value.totalPages = Math.ceil(
-        (newTotal || 0) / pagination.value.pageSize
-      )
+      pagination.value.totalPages = Math.ceil((newTotal || 0) / pagination.value.pageSize)
 
       // Reset to page 1 if current page exceeds total pages
-      if (
-        pagination.value.page > pagination.value.totalPages
-        && pagination.value.totalPages > 0
-      ) {
+      if (pagination.value.page > pagination.value.totalPages && pagination.value.totalPages > 0) {
         pagination.value.page = 1
       }
     },
@@ -168,7 +185,9 @@ export function useDataTable<T extends Record<string, any>>(
 
   // Paginated data
   const paginatedData = computed(() => {
-    if (serverSide) { return processedData.value }
+    if (serverSide) {
+      return processedData.value
+    }
 
     const start = (pagination.value.page - 1) * pagination.value.pageSize
     const end = start + pagination.value.pageSize
@@ -187,12 +206,10 @@ export function useDataTable<T extends Record<string, any>>(
     const currentPageKeys = paginatedData.value.map(getRowKey)
     const selectedKeys = selection.value.selected.map(getRowKey)
 
-    const allSelected
-      = currentPageKeys.length > 0
-        && currentPageKeys.every(key => selectedKeys.includes(key))
-    const someSelected = currentPageKeys.some(key =>
-      selectedKeys.includes(key)
-    )
+    const allSelected =
+      currentPageKeys.length > 0 &&
+      currentPageKeys.every((key: string | number) => selectedKeys.includes(key))
+    const someSelected = currentPageKeys.some((key: string | number) => selectedKeys.includes(key))
 
     selection.value.selectAll = allSelected
     selection.value.indeterminate = someSelected && !allSelected
@@ -210,17 +227,11 @@ export function useDataTable<T extends Record<string, any>>(
       case 'equals':
         return value === filterValue
       case 'contains':
-        return String(value)
-          .toLowerCase()
-          .includes(String(filterValue).toLowerCase())
+        return String(value).toLowerCase().includes(String(filterValue).toLowerCase())
       case 'startsWith':
-        return String(value)
-          .toLowerCase()
-          .startsWith(String(filterValue).toLowerCase())
+        return String(value).toLowerCase().startsWith(String(filterValue).toLowerCase())
       case 'endsWith':
-        return String(value)
-          .toLowerCase()
-          .endsWith(String(filterValue).toLowerCase())
+        return String(value).toLowerCase().endsWith(String(filterValue).toLowerCase())
       case 'gt':
         return Number(value) > Number(filterValue)
       case 'gte':
@@ -230,10 +241,7 @@ export function useDataTable<T extends Record<string, any>>(
       case 'lte':
         return Number(value) <= Number(filterValue)
       case 'between':
-        return (
-          Number(value) >= Number(filterValue)
-          && Number(value) <= Number(value2)
-        )
+        return Number(value) >= Number(filterValue) && Number(value) <= Number(value2)
       case 'in':
         return Array.isArray(filterValue) && filterValue.includes(value)
       case 'notIn':
@@ -254,7 +262,7 @@ export function useDataTable<T extends Record<string, any>>(
   }
 
   function addFilter(filter: FilterCondition) {
-    const index = filters.value.findIndex(f => f.column === filter.column)
+    const index = filters.value.findIndex((f: FilterCondition) => f.column === filter.column)
     if (index >= 0) {
       filters.value[index] = filter
     } else {
@@ -264,7 +272,7 @@ export function useDataTable<T extends Record<string, any>>(
   }
 
   function removeFilter(column: string) {
-    filters.value = filters.value.filter(f => f.column !== column)
+    filters.value = filters.value.filter((f: FilterCondition) => f.column !== column)
   }
 
   function clearFilters() {
@@ -310,9 +318,7 @@ export function useDataTable<T extends Record<string, any>>(
 
   function toggleSelect(row: T) {
     const key = getRowKey(row)
-    const index = selection.value.selected.findIndex(
-      s => getRowKey(s) === key
-    )
+    const index = selection.value.selected.findIndex((s: T) => getRowKey(s) === key)
 
     if (index >= 0) {
       selection.value.selected.splice(index, 1)
@@ -328,14 +334,14 @@ export function useDataTable<T extends Record<string, any>>(
       // Deselect all from current page
       const currentPageKeys = paginatedData.value.map(getRowKey)
       selection.value.selected = selection.value.selected.filter(
-        s => !currentPageKeys.includes(getRowKey(s))
+        (s: T) => !currentPageKeys.includes(getRowKey(s))
       )
     } else {
       // Select all from current page
       const currentPageKeys = paginatedData.value.map(getRowKey)
       const selectedKeys = selection.value.selected.map(getRowKey)
 
-      paginatedData.value.forEach((row) => {
+      paginatedData.value.forEach((row: T) => {
         if (!selectedKeys.includes(getRowKey(row))) {
           selection.value.selected.push(row)
         }
@@ -352,7 +358,8 @@ export function useDataTable<T extends Record<string, any>>(
   }
 
   function toggleColumn(columnId: string) {
-    const column = columnsRef.value.find(c => c.id === columnId)
+    const cols = columnsRef.value as DataTableColumn<T>[]
+    const column = cols.find((c) => c.id === columnId)
     if (column) {
       column.visible = column.visible === false
     }
@@ -367,13 +374,10 @@ export function useDataTable<T extends Record<string, any>>(
       filename
     } = options
 
-    const dataToExport = selectedOnly
-      ? selection.value.selected
-      : processedData.value
-    const columnsToExport = columnsRef.value.filter(
-      col =>
-        col.visible !== false
-        && (!exportColumns || exportColumns.includes(col.id))
+    const dataToExport = selectedOnly ? selection.value.selected : processedData.value
+    const cols = columnsRef.value as DataTableColumn<T>[]
+    const columnsToExport = cols.filter(
+      (col) => col.visible !== false && (!exportColumns || exportColumns.includes(col.id))
     )
 
     let content = ''
@@ -407,24 +411,22 @@ export function useDataTable<T extends Record<string, any>>(
     URL.revokeObjectURL(url)
   }
 
-  function exportToCSV(
-    data: T[],
-    columns: DataTableColumn<T>[],
-    includeHeaders: boolean
-  ): string {
+  function exportToCSV(data: T[], columns: DataTableColumn<T>[], includeHeaders: boolean): string {
     const rows: string[] = []
 
     if (includeHeaders) {
-      rows.push(columns.map(col => `"${col.label}"`).join(','))
+      rows.push(columns.map((col: DataTableColumn<T>) => `"${col.label}"`).join(','))
     }
 
-    data.forEach((row) => {
-      const values = columns.map((col) => {
-        let value = row[col.key as keyof T]
+    data.forEach((row: T) => {
+      const values = columns.map((col: DataTableColumn<T>) => {
+        let value: T[keyof T] | string = row[col.key as keyof T]
         if (col.exportFormatter) {
           value = col.exportFormatter(value, row)
         }
-        if (value == null) { return '' }
+        if (value == null) {
+          return ''
+        }
         return `"${String(value).replace(/"/g, '""')}"`
       })
       rows.push(values.join(','))
@@ -434,10 +436,10 @@ export function useDataTable<T extends Record<string, any>>(
   }
 
   function exportToJSON(data: T[], columns: DataTableColumn<T>[]): string {
-    const exportData = data.map((row) => {
-      const obj: Record<string, any> = {}
-      columns.forEach((col) => {
-        let value = row[col.key as keyof T]
+    const exportData = data.map((row: T) => {
+      const obj: Record<string, unknown> = {}
+      columns.forEach((col: DataTableColumn<T>) => {
+        let value: T[keyof T] | string = row[col.key as keyof T]
         if (col.exportFormatter) {
           value = col.exportFormatter(value, row)
         }
@@ -449,10 +451,7 @@ export function useDataTable<T extends Record<string, any>>(
     return JSON.stringify(exportData, null, 2)
   }
 
-  async function importData(
-    file: File,
-    options?: ImportOptions
-  ): Promise<ImportResult> {
+  async function importData(file: File, options?: ImportOptions): Promise<ImportResult> {
     const result: ImportResult = {
       success: false,
       totalRows: 0,
@@ -505,25 +504,26 @@ export function useDataTable<T extends Record<string, any>>(
     } catch (error) {
       result.errors.push({
         row: 0,
-        message:
-          error instanceof Error ? error.message : t('datatable.import.error')
+        message: error instanceof Error ? error.message : t('datatable.import.error')
       })
     }
 
     return result
   }
 
-  function parseCSV(text: string): Record<string, any>[] {
-    const lines = text.split('\n').filter(line => line.trim())
-    if (lines.length < 2) { return [] }
+  function parseCSV(text: string): Record<string, unknown>[] {
+    const lines = text.split('\n').filter((line: string) => line.trim())
+    if (lines.length < 2) {
+      return []
+    }
 
-    const headers = parseCSVLine(lines[0])
-    const rows: Record<string, any>[] = []
+    const headers = parseCSVLine(lines[0] ?? '')
+    const rows: Record<string, unknown>[] = []
 
     for (let i = 1; i < lines.length; i++) {
-      const values = parseCSVLine(lines[i])
-      const row: Record<string, any> = {}
-      headers.forEach((header, index) => {
+      const values = parseCSVLine(lines[i] ?? '')
+      const row: Record<string, unknown> = {}
+      headers.forEach((header: string, index: number) => {
         row[header] = values[index] || ''
       })
       rows.push(row)

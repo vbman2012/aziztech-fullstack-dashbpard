@@ -2,12 +2,10 @@
  * Authentication composable
  * Manages user authentication state and operations
  */
-import type {
-  LoginRequest,
-  RegisterRequest,
-  Token,
-  UserResponse
-} from '~/types/api'
+import { computed, ref } from 'vue'
+import { useState, useCookie, useRouter, navigateTo } from '#imports'
+import { useApi } from './useApi'
+import type { LoginRequest, RegisterRequest, Token, UserResponse } from '~/types/api'
 
 export const useAuth = () => {
   const { apiFetch } = useApi()
@@ -75,7 +73,7 @@ export const useAuth = () => {
 
       // Auto-login after registration
       return await login({
-        email: data.email,
+        username: data.username,
         password: data.password
       })
     } catch (error: any) {
@@ -125,8 +123,12 @@ export const useAuth = () => {
    * Check if user has permission
    */
   const hasPermission = (permission: string): boolean => {
-    if (!user.value) { return false }
-    if (user.value.is_superuser) { return true }
+    if (!user.value) {
+      return false
+    }
+    if (user.value.is_superuser) {
+      return true
+    }
     // TODO: Check user permissions when API returns them
     return false
   }

@@ -1,4 +1,5 @@
 """Models module initialization."""
-from app.models.user import User, Role, Permission
 
-__all__ = ["User", "Role", "Permission"]
+from app.models.user import Permission, Role, User
+
+__all__ = ["Permission", "Role", "User"]

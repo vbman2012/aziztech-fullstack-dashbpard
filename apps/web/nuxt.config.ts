@@ -10,8 +10,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      apiBase:
-        process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8000/api/v1'
+      apiBase: 'http://localhost:8000/api/v1'
     }
   },
 
@@ -19,17 +18,17 @@ export default defineNuxtConfig({
     '/': { prerender: true }
   },
 
-  compatibilityDate: '2025-01-15',
-
   // Sourcemap configuration
   sourcemap: {
     server: false,
-    client: process.env.NODE_ENV === 'development'
+    client: true
   },
+
+  compatibilityDate: '2025-01-15',
 
   vite: {
     build: {
-      sourcemap: process.env.NODE_ENV === 'development'
+      sourcemap: false
     }
   },
 
@@ -66,7 +65,6 @@ export default defineNuxtConfig({
         dir: 'rtl'
       }
     ],
-    lazy: true,
     langDir: 'locales',
     defaultLocale: 'en',
     strategy: 'no_prefix',

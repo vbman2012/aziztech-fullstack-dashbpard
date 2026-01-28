@@ -4,6 +4,7 @@
  */
 
 import { z } from 'zod'
+import { reactive, ref, readonly } from 'vue'
 
 /**
  * Custom error messages for common validation rules
@@ -79,11 +80,7 @@ export const fullNameSchema = z
 /**
  * Generic string schema with min/max
  */
-export const stringSchema = (options?: {
-  min?: number
-  max?: number
-  required?: boolean
-}) => {
+export const stringSchema = (options?: { min?: number; max?: number; required?: boolean }) => {
   let schema = z.string()
 
   if (options?.required !== false) {
@@ -115,9 +112,9 @@ export function safeParseForm<T>(
   }
 
   const errors: Record<string, string> = {}
-  result.error.errors.forEach((error) => {
-    const path = error.path.join('.')
-    errors[path] = error.message
+  result.error.issues.forEach((issue) => {
+    const path = issue.path.join('.')
+    errors[path] = issue.message
   })
 
   return { success: false, errors }
@@ -126,20 +123,20 @@ export function safeParseForm<T>(
 /**
  * Helper to extract first error message from Zod error
  */
-export function getFirstError(error: z.ZodError): string {
-  return error.errors[0]?.message || 'Validation failed'
+export function getFirstError<T = unknown>(error: z.ZodError<T>): string {
+  return error.issues[0]?.message || 'Validation failed'
 }
 
 /**
  * Helper to convert Zod error to flat object of field errors
  */
-export function zodErrorToFieldErrors(error: z.ZodError): Record<string, string> {
+export function zodErrorToFieldErrors<T = unknown>(error: z.ZodError<T>): Record<string, string> {
   const fieldErrors: Record<string, string> = {}
 
-  error.errors.forEach((err) => {
-    const field = err.path.join('.')
+  error.issues.forEach((issue) => {
+    const field = issue.path.join('.')
     if (!fieldErrors[field]) {
-      fieldErrors[field] = err.message
+      fieldErrors[field] = issue.message
     }
   })
 
@@ -172,14 +169,14 @@ export function useZodForm<T extends z.ZodRawShape>(schema: z.ZodObject<T>) {
   }
 
   const validateField = (field: keyof z.infer<typeof schema>, value: unknown) => {
-    const fieldSchema = schema.shape[field as string]
+    const fieldSchema = schema.shape[field as string] as z.ZodType | undefined
     if (!fieldSchema) {
       return
     }
 
     const result = fieldSchema.safeParse(value)
     if (!result.success) {
-      errors[field as string] = result.error.errors[0]?.message || 'Invalid value'
+      errors[field as string] = result.error.issues[0]?.message || 'Invalid value'
     } else {
       delete errors[field as string]
     }

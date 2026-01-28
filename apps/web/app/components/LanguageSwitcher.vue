@@ -1,8 +1,13 @@
 <script setup lang="ts">
+import { computed, watch, onMounted } from 'vue'
+import { useI18n } from '#imports'
+
 const { locale, setLocale } = useI18n()
 
+type SupportedLocale = 'en' | 'ar'
+
 interface LocaleItem {
-  code: string
+  code: SupportedLocale
   name: string
   icon: string
   dir: 'ltr' | 'rtl'
@@ -23,16 +28,20 @@ const availableLocales: LocaleItem[] = [
   }
 ]
 
-const currentLocale = computed(() => {
-  const current = availableLocales.find(l => l.code === locale.value)
-  return current || availableLocales[0]
+const currentLocale = computed((): LocaleItem => {
+  const current = availableLocales.find((l) => l.code === locale.value)
+  return current ?? availableLocales[0]!
 })
 
-const switchLanguage = async (newLocale: string) => {
-  if (newLocale === locale.value) { return }
+const switchLanguage = async (newLocale: SupportedLocale) => {
+  if (newLocale === locale.value) {
+    return
+  }
 
-  const selectedLocale = availableLocales.find(l => l.code === newLocale)
-  if (!selectedLocale) { return }
+  const selectedLocale = availableLocales.find((l) => l.code === newLocale)
+  if (!selectedLocale) {
+    return
+  }
 
   try {
     // Update document direction immediately
@@ -55,16 +64,20 @@ const updateDirection = (dir: 'ltr' | 'rtl', lang: string) => {
 
 // Initialize direction on mount
 onMounted(() => {
-  updateDirection(currentLocale.value.dir, locale.value)
+  updateDirection(currentLocale.value.dir, locale.value as string)
 })
 
 // Watch for locale changes (from external sources)
-watch(locale, (newLocale) => {
-  const selectedLocale = availableLocales.find(l => l.code === newLocale)
-  if (selectedLocale) {
-    updateDirection(selectedLocale.dir, newLocale)
-  }
-}, { immediate: true })
+watch(
+  locale,
+  (newLocale) => {
+    const selectedLocale = availableLocales.find((l) => l.code === newLocale)
+    if (selectedLocale) {
+      updateDirection(selectedLocale.dir, newLocale as string)
+    }
+  },
+  { immediate: true }
+)
 </script>
 
 <template>

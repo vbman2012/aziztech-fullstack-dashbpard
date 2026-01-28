@@ -1,0 +1,35 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "outputs": []
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "env": ["DATABASE_URL", "SECRET_KEY", "API_PORT"]
+    },
+    "lint": {
+      "inputs": ["app/**/*.py", "scripts/**/*.py", "tests/**/*.py", "ruff.toml", "pyproject.toml"],
+      "outputs": []
+    },
+    "lint:fix": {
+      "inputs": ["app/**/*.py", "scripts/**/*.py", "tests/**/*.py"],
+      "outputs": []
+    },
+    "typecheck": {
+      "inputs": ["app/**/*.py", "scripts/**/*.py", "pyrightconfig.json", "pyproject.toml"],
+      "outputs": []
+    },
+    "test": {
+      "inputs": ["app/**/*.py", "tests/**/*.py"],
+      "outputs": ["htmlcov/**", ".coverage"],
+      "env": ["DATABASE_URL", "SECRET_KEY"]
+    },
+    "test:cov": {
+      "inputs": ["app/**/*.py", "tests/**/*.py"],
+      "outputs": ["htmlcov/**", ".coverage"]
+    }
+  }
+}

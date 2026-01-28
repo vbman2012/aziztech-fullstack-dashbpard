@@ -3,10 +3,11 @@
  * Handles token management and API requests
  */
 import type { UseFetchOptions } from 'nuxt/app'
+import { useRuntimeConfig, useCookie, useFetch, navigateTo } from '#imports'
 
 export const useApi = () => {
   const config = useRuntimeConfig()
-  const baseURL = config.public.apiBase || 'http://localhost:8000/api/v1'
+  const baseURL = (config.public.apiBase as string) || 'http://localhost:8000/api/v1'
 
   // Get tokens from cookie
   const accessToken = useCookie('access_token')
@@ -20,10 +21,8 @@ export const useApi = () => {
     async onRequest({ options }) {
       // Add auth header if token exists
       if (accessToken.value) {
-        options.headers = {
-          ...options.headers,
-          Authorization: `Bearer ${accessToken.value}`
-        }
+        options.headers = new Headers(options.headers)
+        options.headers.set('Authorization', `Bearer ${accessToken.value}`)
       }
     },
     async onResponseError({ response }) {
@@ -64,8 +63,8 @@ export const useApi = () => {
   /**
    * Composable-friendly fetch with auto-refresh
    */
-  const useApiFetch = <T>(url: string, options?: UseFetchOptions<T>) => {
-    return useFetch<T>(url, {
+  const useApiFetch = <T = unknown>(url: string, options?: Omit<UseFetchOptions<T>, 'baseURL'>) => {
+    return useFetch(url, {
       ...options,
       baseURL,
       headers: {
@@ -75,7 +74,7 @@ export const useApi = () => {
         })
       },
       watch: false
-    })
+    } as UseFetchOptions<T>)
   }
 
   return {

@@ -1,0 +1,16 @@
+{
+  "include": ["app", "scripts", "tests"],
+  "exclude": ["**/migrations/**", "**/__pycache__/**", ".venv"],
+  "pythonVersion": "3.12",
+  "pythonPlatform": "Linux",
+  "typeCheckingMode": "basic",
+  "reportMissingImports": true,
+  "reportMissingTypeStubs": false,
+  "reportUnusedImport": true,
+  "reportUnusedVariable": true,
+  "reportUnusedFunction": "warning",
+  "reportOptionalMemberAccess": "warning",
+  "reportGeneralTypeIssues": true,
+  "venvPath": ".",
+  "venv": ".venv"
+}

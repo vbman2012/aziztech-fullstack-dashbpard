@@ -21,7 +21,7 @@ useSeoMeta({
     </div>
 
     <UAlert
-      color="blue"
+      color="primary"
       variant="soft"
       title="Coming Soon"
       description="Settings interface is under development."

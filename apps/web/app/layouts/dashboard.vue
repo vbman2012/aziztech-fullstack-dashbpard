@@ -72,7 +72,7 @@ watch(() => route.path, () => {
           <UButton
             icon="i-lucide-menu"
             variant="ghost"
-            color="gray"
+            color="neutral"
             class="lg:hidden"
             @click="isSidebarOpen = !isSidebarOpen"
           />
@@ -89,13 +89,13 @@ watch(() => route.path, () => {
           <UButton
             icon="i-lucide-bell"
             variant="ghost"
-            color="gray"
+            color="neutral"
           />
 
           <UDropdownMenu :items="userMenuItems">
             <UButton
               variant="ghost"
-              color="gray"
+              color="neutral"
               trailing-icon="i-lucide-chevron-down"
             >
               <div class="flex items-center gap-2">
@@ -123,7 +123,7 @@ watch(() => route.path, () => {
               <UButton
                 :to="item.to"
                 variant="ghost"
-                color="gray"
+                color="neutral"
                 block
                 :active="isActiveRoute(item.to)"
                 class="justify-start"

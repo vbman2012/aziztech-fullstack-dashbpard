@@ -28,6 +28,7 @@
     "@nuxt/eslint": "^1.12.1",
     "@pdf-services/eslint-config": "workspace:*",
     "@pdf-services/typescript-config": "workspace:*",
+    "@types/node": "^25.0.10",
     "eslint": "^9.39.2",
     "typescript": "^5.9.3",
     "vue-tsc": "^3.2.2"

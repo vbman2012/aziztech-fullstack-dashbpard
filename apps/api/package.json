@@ -1,0 +1,24 @@
+{
+  "name": "@pdf-services/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "uv run uvicorn app.main:app --reload --port 8000",
+    "start": "uv run uvicorn app.main:app --host 0.0.0.0 --port 8000",
+    "build": "echo 'Python API - no build step required'",
+    "lint": "uv run ruff check .",
+    "lint:fix": "uv run ruff check . --fix",
+    "format": "uv run ruff format .",
+    "format:check": "uv run ruff format . --check",
+    "typecheck": "uv run pyright",
+    "test": "uv run pytest -v",
+    "test:watch": "uv run pytest-watch",
+    "test:cov": "uv run pytest --cov=app --cov-report=html --cov-report=term",
+    "clean": "rm -rf .pytest_cache .ruff_cache .mypy_cache __pycache__ .coverage htmlcov",
+    "db:migrate": "uv run alembic upgrade head",
+    "db:migrate:new": "uv run alembic revision --autogenerate -m",
+    "db:downgrade": "uv run alembic downgrade -1",
+    "db:reset": "rm -f pdf_services.db && uv run alembic upgrade head",
+    "install": "uv sync"
+  }
+}
