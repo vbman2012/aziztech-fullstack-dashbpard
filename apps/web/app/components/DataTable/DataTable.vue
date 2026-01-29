@@ -438,7 +438,7 @@ defineExpose({
           icon="i-lucide-upload"
           @click="triggerImport"
         >
-          {{ $t('datatable.import') }}
+          {{ $t('datatable.import.import') }}
         </UButton>
         <input
           ref="importInput"

@@ -3,7 +3,7 @@ import type { DataTableColumn, FilterCondition, FilterOperator } from '~/types/d
 
 interface NewFilterState {
   column: string
-  operator: FilterOperator | ''
+  operator: FilterOperator | undefined
   value: string | number | boolean | null
 }
 
@@ -12,10 +12,10 @@ interface OperatorOption {
   value: FilterOperator
 }
 
-interface ColumnOption {
-  label: string
-  value: string
-}
+// interface ColumnOption {
+//   label: string
+//   value: string
+// }
 
 interface Props {
   columns: DataTableColumn[]
@@ -37,37 +37,33 @@ const { t } = useI18n()
 // New filter state
 const newFilter = reactive<NewFilterState>({
   column: '',
-  operator: '',
+  operator: undefined,
   value: ''
 })
 
 // Computed properties
-const columnOptions = computed<ColumnOption[]>(() =>
-  props.columns.map(col => ({
+const columnOptions = computed(() => {
+  const options = props.columns.map(col => ({
     label: col.label,
     value: col.id
   }))
-)
+  console.log('Column options:', options, 'from columns:', props.columns)
+  return options
+})
 
 const selectedColumn = computed<DataTableColumn | undefined>(() =>
   props.columns.find(c => c.id === newFilter.column)
 )
 
-const selectedColumnType = computed<string>(() =>
-  selectedColumn.value?.filterType || 'text'
-)
+const selectedColumnType = computed<string>(() => selectedColumn.value?.filterType || 'text')
 
-const hasActiveFilters = computed<boolean>(() =>
-  props.filters.length > 0
-)
+const hasActiveFilters = computed<boolean>(() => props.filters.length > 0)
 
 const operatorOptions = computed<OperatorOption[]>(() => {
   const type = selectedColumnType.value
 
   if (type === 'boolean') {
-    return [
-      { label: t('datatable.operators.equals'), value: 'equals' }
-    ]
+    return [{ label: t('datatable.operators.equals'), value: 'equals' }]
   }
 
   if (type === 'number' || type === 'date') {
@@ -143,9 +139,7 @@ const valueInputPlaceholder = computed<string>(() => {
   return t('datatable.enterValue')
 })
 
-const isValueInputDisabled = computed<boolean>(() =>
-  !newFilter.operator
-)
+const isValueInputDisabled = computed<boolean>(() => !newFilter.operator)
 
 const canAddFilter = computed<boolean>(() => {
   if (!newFilter.column || !newFilter.operator) {
@@ -158,15 +152,21 @@ const canAddFilter = computed<boolean>(() => {
 })
 
 // Watchers
-watch(() => newFilter.column, () => {
-  resetOperatorAndValue()
-})
-
-watch(() => newFilter.operator, (newOp) => {
-  if (newOp && ['isEmpty', 'isNotEmpty'].includes(newOp)) {
-    newFilter.value = null
+watch(
+  () => newFilter.column,
+  () => {
+    resetOperatorAndValue()
   }
-})
+)
+
+watch(
+  () => newFilter.operator,
+  (newOp) => {
+    if (newOp && ['isEmpty', 'isNotEmpty'].includes(newOp)) {
+      newFilter.value = null
+    }
+  }
+)
 
 // Methods
 function getColumnLabel(columnId: string): string {
@@ -213,13 +213,13 @@ function formatFilterValue(filter: FilterCondition): string {
 }
 
 function resetOperatorAndValue(): void {
-  newFilter.operator = ''
+  newFilter.operator = undefined
   newFilter.value = ''
 }
 
 function resetForm(): void {
   newFilter.column = ''
-  newFilter.operator = ''
+  newFilter.operator = undefined
   newFilter.value = ''
 }
 
@@ -301,12 +301,18 @@ function handleClose(): void {
     <!-- Add new filter -->
     <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
       <!-- Column select -->
-      <USelect v-model="newFilter.column" :options="columnOptions" :placeholder="$t('datatable.selectColumn')" />
+      <USelectMenu
+        v-model="newFilter.column"
+        value-key="value"
+        :items="columnOptions"
+        :placeholder="$t('datatable.selectColumn')"
+      />
 
       <!-- Operator select -->
-      <USelect
+      <USelectMenu
         v-model="newFilter.operator"
-        :options="operatorOptions"
+        value-key="value"
+        :items="operatorOptions"
         :placeholder="$t('datatable.selectOperator')"
         :disabled="!newFilter.column"
       />
