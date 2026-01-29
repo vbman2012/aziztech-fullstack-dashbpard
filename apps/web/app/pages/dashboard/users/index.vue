@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, reactive } from 'vue'
+import { ref, computed } from 'vue'
 import {
   useI18n,
   useAuth,
@@ -9,7 +9,8 @@ import {
   useSeoMeta,
   definePageMeta
 } from '#imports'
-import type { UserResponse, UserCreate, UserListResponse } from '~/types/api'
+import { logger } from '~/utils/logger'
+import type { UserResponse, UserListResponse } from '~/types/api'
 import type { DataTableColumn, DataTableAction, DataTableBulkAction } from '~/types/datatable'
 
 definePageMeta({
@@ -173,58 +174,16 @@ const handleRowClick = (row: UserResponse) => {
   navigateTo(`/dashboard/users/${row.id}`)
 }
 
-// Create user modal
-const showCreateModal = ref(false)
-const creating = ref(false)
-const newUser = reactive<UserCreate>({
-  email: '',
-  username: '',
-  password: '',
-  full_name: '',
-  is_active: true
-})
-
-const handleCreateUser = async () => {
-  try {
-    creating.value = true
-    await apiFetch('/users', {
-      method: 'POST',
-      body: newUser
-    })
-
-    toast.add({
-      title: t('users.createSuccess'),
-      color: 'success'
-    })
-
-    showCreateModal.value = false
-    refresh()
-
-    // Reset form
-    Object.assign(newUser, {
-      email: '',
-      username: '',
-      password: '',
-      full_name: '',
-      is_active: true
-    })
-  } catch (error: any) {
-    toast.add({
-      title: t('errors.generic'),
-      description: error.data?.detail || t('errors.generic'),
-      color: 'error'
-    })
-  } finally {
-    creating.value = false
-  }
-}
-
 const toggleUserStatus = async (user: UserResponse) => {
   try {
+    logger.info('Toggling user status', { userId: user.id, currentStatus: user.is_active })
+
     await apiFetch(`/users/${user.id}`, {
       method: 'PATCH',
       body: { is_active: !user.is_active }
     })
+
+    logger.info('User status toggled successfully', { userId: user.id, newStatus: !user.is_active })
 
     toast.add({
       title: t('users.updateSuccess'),
@@ -232,10 +191,12 @@ const toggleUserStatus = async (user: UserResponse) => {
     })
 
     refresh()
-  } catch (error: any) {
+  } catch (error) {
+    logger.error('Failed to toggle user status', error as Error, { userId: user.id })
+
     toast.add({
       title: t('errors.generic'),
-      description: error.data?.detail || t('errors.generic'),
+      description: (error as any).data?.detail || t('errors.generic'),
       color: 'error'
     })
   }
@@ -243,9 +204,13 @@ const toggleUserStatus = async (user: UserResponse) => {
 
 const deleteUser = async (user: UserResponse) => {
   try {
+    logger.warn('Deleting user', { userId: user.id, username: user.username })
+
     await apiFetch(`/users/${user.id}`, {
       method: 'DELETE'
     })
+
+    logger.info('User deleted successfully', { userId: user.id })
 
     toast.add({
       title: t('users.deleteSuccess'),
@@ -253,10 +218,12 @@ const deleteUser = async (user: UserResponse) => {
     })
 
     refresh()
-  } catch (error: any) {
+  } catch (error) {
+    logger.error('Failed to delete user', error as Error, { userId: user.id })
+
     toast.add({
       title: t('errors.generic'),
-      description: error.data?.detail || t('errors.generic'),
+      description: (error as any).data?.detail || t('errors.generic'),
       color: 'error'
     })
   }
@@ -272,10 +239,10 @@ const bulkDeleteUsers = async (users: UserResponse[]) => {
     })
 
     refresh()
-  } catch (error: any) {
+  } catch (error) {
     toast.add({
       title: t('errors.generic'),
-      description: error.data?.detail || t('errors.generic'),
+      description: (error as any).data?.detail || t('errors.generic'),
       color: 'error'
     })
   }
@@ -298,10 +265,10 @@ const bulkUpdateStatus = async (users: UserResponse[], status: boolean) => {
     })
 
     refresh()
-  } catch (error: any) {
+  } catch (error) {
     toast.add({
       title: t('errors.generic'),
-      description: error.data?.detail || t('errors.generic'),
+      description: (error as any).data?.detail || t('errors.generic'),
       color: 'error'
     })
   }
@@ -310,131 +277,119 @@ const bulkUpdateStatus = async (users: UserResponse[], status: boolean) => {
 
 <template>
   <div>
-    <div class="flex items-center justify-between mb-6">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-          {{ $t('users.title') }}
-        </h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-400">
-          {{ $t('users.list') }}
-        </p>
+    <!-- Loading Skeleton -->
+    <div v-if="pending" class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="space-y-3 flex-1">
+          <USkeleton class="h-9 w-48" />
+          <USkeleton class="h-5 w-64" />
+        </div>
+        <USkeleton class="h-10 w-32" />
       </div>
 
-      <UButton v-if="isAdmin" icon="i-lucide-user-plus" @click="showCreateModal = true">
-        {{ $t('users.createUser') }}
-      </UButton>
-    </div>
-
-    <!-- Users DataTable -->
-    <DataTable
-      :data="usersData?.items || []"
-      :columns="columns"
-      :loading="pending"
-      :actions="rowActions"
-      :bulk-actions="bulkActions"
-      row-key="id"
-      :empty-text="$t('users.noUsers')"
-      empty-icon="i-lucide-users"
-      :exportable="true"
-      :importable="false"
-      :page-size="10"
-      @row-click="handleRowClick"
-      @update:selected="selectedUsers = $event"
-    >
-      <!-- Name column -->
-      <template #cell-name="{ row }">
-        <div class="flex items-center gap-3">
-          <UAvatar :alt="row.username" size="sm" />
-          <div>
-            <p class="font-medium text-gray-900 dark:text-white">
-              {{ row.full_name || row.username }}
-            </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-              {{ row.email }}
-            </p>
+      <UCard>
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <USkeleton class="h-10 w-64" />
+            <USkeleton class="h-10 w-24" />
+          </div>
+          <div class="space-y-3">
+            <USkeleton class="h-12 w-full" />
+            <USkeleton class="h-12 w-full" />
+            <USkeleton class="h-12 w-full" />
+            <USkeleton class="h-12 w-full" />
+            <USkeleton class="h-12 w-full" />
           </div>
         </div>
-      </template>
+      </UCard>
+    </div>
 
-      <!-- Status column -->
-      <template #cell-status="{ row }">
-        <UBadge :color="row.is_active ? 'success' : 'neutral'" variant="soft">
-          {{ row.is_active ? $t('users.active') : $t('users.inactive') }}
-        </UBadge>
-      </template>
+    <!-- Content -->
+    <div v-else>
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            {{ $t('users.title') }}
+          </h1>
+          <p class="mt-2 text-gray-600 dark:text-gray-400">
+            {{ $t('users.list') }}
+          </p>
+        </div>
 
-      <!-- Role column -->
-      <template #cell-role="{ row }">
-        <UBadge :color="row.is_superuser ? 'error' : 'info'" variant="soft">
-          {{ row.is_superuser ? 'Superuser' : 'User' }}
-        </UBadge>
-      </template>
-
-      <!-- Created column -->
-      <template #cell-created_at="{ row }">
-        <span class="text-sm text-gray-600 dark:text-gray-400">
-          {{ formatDate(row.created_at) }}
-        </span>
-      </template>
-
-      <!-- Custom actions slot -->
-      <template #actions>
         <UButton
-          variant="ghost"
-          color="neutral"
-          icon="i-lucide-refresh-cw"
-          @click="() => refresh()"
+          v-if="isAdmin"
+          icon="i-lucide-user-plus"
+          @click="navigateTo('/dashboard/users/create')"
         >
-          {{ $t('common.refresh') || 'Refresh' }}
+          {{ $t('users.createUser') }}
         </UButton>
-      </template>
-    </DataTable>
+      </div>
 
-    <!-- Create User Modal -->
-    <UModal v-model="showCreateModal">
-      <UCard>
-        <template #header>
-          <h3 class="text-lg font-semibold">
-            {{ $t('users.createUser') }}
-          </h3>
+      <!-- Users DataTable -->
+      <DataTable
+        :data="usersData?.items || []"
+        :columns="columns"
+        :loading="pending"
+        :actions="rowActions"
+        :bulk-actions="bulkActions"
+        row-key="id"
+        :empty-text="$t('users.noUsers')"
+        empty-icon="i-lucide-users"
+        exportable
+        importable
+        :page-size="10"
+        prevent-import-modal
+        @row-click="handleRowClick"
+        @update:selected="selectedUsers = $event"
+      >
+        <!-- Name column -->
+        <template #cell-name="{ row }">
+          <div class="flex items-center gap-3">
+            <UAvatar :alt="row.username" size="sm" />
+            <div>
+              <p class="font-medium text-gray-900 dark:text-white">
+                {{ row.full_name || row.username }}
+              </p>
+              <p class="text-sm text-gray-600 dark:text-gray-400">
+                {{ row.email }}
+              </p>
+            </div>
+          </div>
         </template>
 
-        <form class="space-y-4" @submit.prevent="handleCreateUser">
-          <UFormField :label="$t('auth.email')" required>
-            <UInput v-model="newUser.email" type="email" class="w-full" />
-          </UFormField>
+        <!-- Status column -->
+        <template #cell-status="{ row }">
+          <UBadge :color="row.is_active ? 'success' : 'neutral'" variant="soft">
+            {{ row.is_active ? $t('users.active') : $t('users.inactive') }}
+          </UBadge>
+        </template>
 
-          <UFormField :label="$t('auth.username')" required>
-            <UInput v-model="newUser.username" class="w-full" />
-          </UFormField>
+        <!-- Role column -->
+        <template #cell-role="{ row }">
+          <UBadge :color="row.is_superuser ? 'error' : 'info'" variant="soft">
+            {{ row.is_superuser ? 'Superuser' : 'User' }}
+          </UBadge>
+        </template>
 
-          <UFormField :label="$t('auth.fullName')">
-            <UInput v-model="newUser.full_name" class="w-full" />
-          </UFormField>
+        <!-- Created column -->
+        <template #cell-created_at="{ row }">
+          <span class="text-sm text-gray-600 dark:text-gray-400">
+            {{ formatDate(row.created_at) }}
+          </span>
+        </template>
 
-          <UFormField :label="$t('auth.password')" required>
-            <UInput v-model="newUser.password" type="password" class="w-full" />
-          </UFormField>
-
-          <UFormField :label="$t('users.status')">
-            <div class="flex items-center gap-2">
-              <USwitch v-model="newUser.is_active" />
-              <span class="text-sm">{{
-                newUser.is_active ? $t('users.active') : $t('users.inactive')
-              }}</span>
-            </div>
-          </UFormField>
-
-          <div class="flex justify-end gap-2">
-            <UButton type="button" variant="ghost" color="neutral" @click="showCreateModal = false">
-              {{ $t('common.cancel') }}
-            </UButton>
-            <UButton type="submit" :loading="creating">
-              {{ $t('common.create') }}
-            </UButton>
-          </div>
-        </form>
-      </UCard>
-    </UModal>
+        <!-- Custom actions slot -->
+        <template #actions>
+          <UButton
+            variant="ghost"
+            color="neutral"
+            icon="i-lucide-refresh-cw"
+            @click="() => refresh()"
+          >
+            {{ $t('common.refresh') || 'Refresh' }}
+          </UButton>
+        </template>
+      </DataTable>
+    </div>
   </div>
 </template>

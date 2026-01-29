@@ -6,7 +6,7 @@ definePageMeta({
 
 useSeoMeta({
   title: 'Register - Create Account',
-  description: 'Create your PDF Services account and start managing your documents'
+  description: 'Create your Management System account and start managing your documents'
 })
 
 const { register, isLoading } = useAuth()
@@ -255,7 +255,7 @@ watch(
             Create Account
           </h2>
           <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            Sign up to get started with PDF Services
+            Sign up to get started with Management System
           </p>
         </div>
 
@@ -607,8 +607,8 @@ watch(
           <div class="space-y-4">
             <h2 class="text-4xl font-bold leading-tight">Start Your PDF Journey</h2>
             <p class="text-lg text-primary-100 leading-relaxed">
-              Join thousands of users who trust PDF Services for their document management needs.
-              Create, edit, and manage PDFs effortlessly.
+              Join thousands of users who trust Management System for their document management
+              needs. Create, edit, and manage PDFs effortlessly.
             </p>
           </div>
 

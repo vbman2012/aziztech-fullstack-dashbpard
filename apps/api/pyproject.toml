@@ -1,11 +1,11 @@
 [project]
 name = "pdf-services-api"
 version = "0.1.0"
-description = "PDF Services API - FastAPI backend for PDF processing"
+description = "Management System API - FastAPI backend for PDF processing"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
-authors = [{ name = "PDF Services Team" }]
+authors = [{ name = "Management System Team" }]
 keywords = ["pdf", "api", "fastapi"]
 
 dependencies = [

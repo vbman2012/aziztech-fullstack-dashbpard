@@ -1,6 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "ui": "tui",
+  "ui": "stream",
   "globalDependencies": [".env", ".env.local"],
   "globalEnv": ["NODE_ENV", "CI", "DATABASE_URL", "SECRET_KEY"],
   "tasks": {

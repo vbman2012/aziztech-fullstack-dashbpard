@@ -1,20 +1,32 @@
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
-import { useRoute, useRouter, useToast, useApi, useSeoMeta, definePageMeta } from '#imports'
-import type { UserResponse, UserUpdate } from '~/types/api'
+import { ref, reactive, computed, watch } from 'vue'
+import {
+  useRoute,
+  useRouter,
+  useToast,
+  useApi,
+  useI18n,
+  useSeoMeta,
+  definePageMeta,
+  navigateTo
+} from '#imports'
+import type { UserResponse } from '~/types/api'
 
 definePageMeta({
   middleware: 'auth',
   layout: 'dashboard'
 })
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { apiFetch, useApiFetch } = useApi()
 const toast = useToast()
 
 const userId = computed(() => route.params.id as string)
+const mode = ref<'view' | 'edit'>(route.query.mode === 'edit' ? 'edit' : 'view')
 
+// Fetch user data
 const {
   data: userData,
   pending,
@@ -22,120 +34,103 @@ const {
 } = await useApiFetch<UserResponse>(`/users/${userId.value}`)
 
 useSeoMeta({
-  title: computed(() => userData.value?.username || 'User Details')
+  title: () => `${userData.value?.username || 'User'} - ${t('users.title')}`,
+  description: () => t('users.userDetails')
 })
 
-const isEditing = ref(false)
-const updating = ref(false)
-const editForm = reactive<UserUpdate>({})
+const editing = ref(false)
+const editForm = reactive({
+  email: '',
+  username: '',
+  full_name: '',
+  is_active: false
+})
 
-const startEdit = () => {
-  if (userData.value) {
-    Object.assign(editForm, {
-      email: userData.value.email,
-      username: userData.value.username,
-      full_name: userData.value.full_name,
-      is_active: userData.value.is_active
-    })
+// Initialize form when user data is loaded
+watch(
+  userData,
+  (newUser) => {
+    if (newUser) {
+      editForm.email = newUser.email
+      editForm.username = newUser.username
+      editForm.full_name = newUser.full_name || ''
+      editForm.is_active = newUser.is_active
+    }
+  },
+  { immediate: true }
+)
+
+const toggleMode = () => {
+  if (mode.value === 'view') {
+    mode.value = 'edit'
+  } else {
+    mode.value = 'view'
+    // Reset form to original values
+    if (userData.value) {
+      editForm.email = userData.value.email
+      editForm.username = userData.value.username
+      editForm.full_name = userData.value.full_name || ''
+      editForm.is_active = userData.value.is_active
+    }
   }
-  isEditing.value = true
-}
-
-const cancelEdit = () => {
-  isEditing.value = false
-  Object.keys(editForm).forEach((key) => delete editForm[key as keyof UserUpdate])
 }
 
 const handleUpdate = async () => {
   try {
-    updating.value = true
+    editing.value = true
     await apiFetch(`/users/${userId.value}`, {
       method: 'PATCH',
       body: editForm
     })
 
     toast.add({
-      title: 'User updated successfully',
+      title: t('users.updateSuccess'),
       color: 'success'
     })
 
-    isEditing.value = false
-    refresh()
+    await refresh()
+    mode.value = 'view'
   } catch (error: any) {
     toast.add({
-      title: 'Failed to update user',
-      description: error.data?.detail || 'An error occurred',
+      title: t('errors.generic'),
+      description: error.data?.detail || t('errors.generic'),
       color: 'error'
     })
   } finally {
-    updating.value = false
-  }
-}
-
-const toggleStatus = async () => {
-  if (!userData.value) {
-    return
-  }
-
-  try {
-    await apiFetch(`/users/${userId.value}`, {
-      method: 'PATCH',
-      body: { is_active: !userData.value.is_active }
-    })
-
-    toast.add({
-      title: 'User status updated',
-      color: 'success'
-    })
-
-    refresh()
-  } catch (error: any) {
-    toast.add({
-      title: 'Failed to update status',
-      description: error.data?.detail || 'An error occurred',
-      color: 'error'
-    })
+    editing.value = false
   }
 }
 
 const handleDelete = async () => {
-  if (!userData.value) {
-    return
-  }
-
-  if (
-    !confirm(
-      `Are you sure you want to delete ${userData.value.username}? This action cannot be undone.`
-    )
-  ) {
-    return
-  }
-
   try {
     await apiFetch(`/users/${userId.value}`, {
       method: 'DELETE'
     })
 
     toast.add({
-      title: 'User deleted successfully',
+      title: t('users.deleteSuccess'),
       color: 'success'
     })
 
-    router.push('/dashboard/users')
+    await navigateTo('/dashboard/users')
   } catch (error: any) {
     toast.add({
-      title: 'Failed to delete user',
-      description: error.data?.detail || 'An error occurred',
+      title: t('errors.generic'),
+      description: error.data?.detail || t('errors.generic'),
       color: 'error'
     })
   }
 }
 
+const handleBack = () => {
+  navigateTo('/dashboard/users')
+}
+
 const formatDate = (date: string) => {
-  return new Date(date).toLocaleDateString('en-US', {
-    year: 'numeric',
+  return new Date(date).toLocaleDateString(undefined, {
     month: 'long',
     day: 'numeric',
+    year: 'numeric',
     hour: '2-digit',
     minute: '2-digit'
   })
@@ -143,181 +138,273 @@ const formatDate = (date: string) => {
 </script>
 
 <template>
-  <div>
-    <div class="mb-6">
-      <UButton
-        to="/dashboard/users"
-        variant="ghost"
-        color="neutral"
-        icon="i-lucide-arrow-left"
-        class="mb-4"
-      >
-        Back to Users
-      </UButton>
-
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-            {{ userData?.full_name || userData?.username }}
-          </h1>
-          <p class="mt-2 text-gray-600 dark:text-gray-400">
-            {{ userData?.email }}
-          </p>
+  <div class="max-w-8xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <UButton
+            icon="i-lucide-arrow-left"
+            variant="ghost"
+            color="neutral"
+            size="sm"
+            @click="handleBack"
+          />
+          <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              {{ userData?.username || 'Loading...' }}
+            </h1>
+            <p class="text-sm text-gray-600 dark:text-gray-400">
+              {{ userData?.email }}
+            </p>
+          </div>
         </div>
 
-        <UBadge :color="userData?.is_active ? 'success' : 'neutral'" variant="soft" size="lg">
-          {{ userData?.is_active ? 'Active' : 'Inactive' }}
-        </UBadge>
+        <div class="flex items-center gap-3">
+          <UButton
+            v-if="mode === 'view'"
+            icon="i-lucide-pencil"
+            variant="outline"
+            @click="toggleMode"
+          >
+            {{ $t('common.edit') }}
+          </UButton>
+          <UButton
+            v-if="mode === 'view'"
+            icon="i-lucide-trash-2"
+            color="error"
+            variant="outline"
+            @click="handleDelete"
+          >
+            {{ $t('common.delete') }}
+          </UButton>
+        </div>
       </div>
     </div>
 
-    <div v-if="pending" class="space-y-4">
-      <USkeleton class="h-64 w-full" />
+    <!-- Loading Skeleton -->
+    <div v-if="pending" class="space-y-6">
+      <UCard>
+        <template #header>
+          <USkeleton class="h-7 w-40" />
+        </template>
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <USkeleton class="h-4 w-20" />
+              <USkeleton class="h-6 w-48" />
+            </div>
+            <div class="space-y-2">
+              <USkeleton class="h-4 w-20" />
+              <USkeleton class="h-6 w-40" />
+            </div>
+            <div class="space-y-2">
+              <USkeleton class="h-4 w-24" />
+              <USkeleton class="h-6 w-36" />
+            </div>
+            <div class="space-y-2">
+              <USkeleton class="h-4 w-16" />
+              <USkeleton class="h-6 w-24" />
+            </div>
+            <div class="space-y-2">
+              <USkeleton class="h-4 w-16" />
+              <USkeleton class="h-6 w-20" />
+            </div>
+            <div class="space-y-2">
+              <USkeleton class="h-4 w-24" />
+              <USkeleton class="h-6 w-44" />
+            </div>
+          </div>
+        </div>
+      </UCard>
     </div>
 
-    <div v-else-if="userData" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- User Info -->
-      <div class="lg:col-span-2 space-y-6">
-        <UCard>
-          <template #header>
-            <div class="flex items-center justify-between">
-              <h2 class="text-lg font-semibold">User Information</h2>
-              <UButton
-                v-if="!isEditing"
-                variant="ghost"
-                color="neutral"
-                icon="i-lucide-pencil"
-                @click="startEdit"
-              >
-                Edit
-              </UButton>
-            </div>
-          </template>
+    <div v-else-if="userData" class="space-y-6">
+      <!-- View Mode -->
+      <UCard v-if="mode === 'view'">
+        <template #header>
+          <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+            {{ $t('users.userDetails') || 'User Details' }}
+          </h3>
+        </template>
 
-          <form v-if="isEditing" class="space-y-4" @submit.prevent="handleUpdate">
-            <UFormField label="Email">
-              <UInput v-model="editForm.email" type="email" />
-            </UFormField>
-
-            <UFormField label="Username">
-              <UInput v-model="editForm.username" />
-            </UFormField>
-
-            <UFormField label="Full Name">
-              <UInput v-model="editForm.full_name" />
-            </UFormField>
-
-            <UFormField label="Status">
-              <USwitch v-model="editForm.is_active" />
-              <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">
-                {{ editForm.is_active ? 'Active' : 'Inactive' }}
-              </span>
-            </UFormField>
-
-            <div class="flex gap-2">
-              <UButton type="submit" :loading="updating"> Save Changes </UButton>
-              <UButton type="button" variant="ghost" color="neutral" @click="cancelEdit">
-                Cancel
-              </UButton>
-            </div>
-          </form>
-
-          <dl v-else class="space-y-4">
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Email -->
             <div>
-              <dt class="text-sm text-gray-600 dark:text-gray-400">Username</dt>
-              <dd class="mt-1 text-gray-900 dark:text-white">
-                {{ userData.username }}
-              </dd>
+              <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                {{ $t('auth.email') }}
+              </label>
+              <div class="flex items-center gap-2">
+                <UIcon name="i-lucide-mail" class="w-5 h-5 text-gray-400" />
+                <p class="text-base text-gray-900 dark:text-white">{{ userData.email }}</p>
+              </div>
             </div>
-            <div>
-              <dt class="text-sm text-gray-600 dark:text-gray-400">Email</dt>
-              <dd class="mt-1 text-gray-900 dark:text-white">
-                {{ userData.email }}
-              </dd>
-            </div>
-            <div>
-              <dt class="text-sm text-gray-600 dark:text-gray-400">Full Name</dt>
-              <dd class="mt-1 text-gray-900 dark:text-white">
-                {{ userData.full_name || '—' }}
-              </dd>
-            </div>
-            <div>
-              <dt class="text-sm text-gray-600 dark:text-gray-400">Account Type</dt>
-              <dd class="mt-1">
-                <UBadge :color="userData.is_superuser ? 'error' : 'primary'" variant="soft">
-                  {{ userData.is_superuser ? 'Superuser' : 'Regular User' }}
-                </UBadge>
-              </dd>
-            </div>
-            <div>
-              <dt class="text-sm text-gray-600 dark:text-gray-400">Created</dt>
-              <dd class="mt-1 text-gray-900 dark:text-white">
-                {{ formatDate(userData.created_at) }}
-              </dd>
-            </div>
-            <div>
-              <dt class="text-sm text-gray-600 dark:text-gray-400">Last Updated</dt>
-              <dd class="mt-1 text-gray-900 dark:text-white">
-                {{ formatDate(userData.updated_at) }}
-              </dd>
-            </div>
-          </dl>
-        </UCard>
 
-        <!-- Permissions Card (if you implement permissions endpoint) -->
-        <UCard>
-          <template #header>
-            <h2 class="text-lg font-semibold">Permissions</h2>
-          </template>
+            <!-- Username -->
+            <div>
+              <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                {{ $t('auth.username') }}
+              </label>
+              <div class="flex items-center gap-2">
+                <UIcon name="i-lucide-user" class="w-5 h-5 text-gray-400" />
+                <p class="text-base text-gray-900 dark:text-white">{{ userData.username }}</p>
+              </div>
+            </div>
 
-          <p class="text-gray-600 dark:text-gray-400">
-            User permissions will be displayed here once the permissions endpoint is implemented.
-          </p>
-        </UCard>
-      </div>
+            <!-- Full Name -->
+            <div>
+              <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                {{ $t('auth.fullName') }}
+              </label>
+              <div class="flex items-center gap-2">
+                <UIcon name="i-lucide-user-circle" class="w-5 h-5 text-gray-400" />
+                <p class="text-base text-gray-900 dark:text-white">
+                  {{ userData.full_name || 'N/A' }}
+                </p>
+              </div>
+            </div>
 
-      <!-- Actions Sidebar -->
-      <div class="space-y-6">
-        <UCard>
-          <template #header>
-            <h2 class="text-lg font-semibold">Actions</h2>
-          </template>
+            <!-- Status -->
+            <div>
+              <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                {{ $t('users.status') }}
+              </label>
+              <UBadge :color="userData.is_active ? 'success' : 'neutral'" variant="soft" size="lg">
+                {{ userData.is_active ? $t('users.active') : $t('users.inactive') }}
+              </UBadge>
+            </div>
 
+            <!-- Role -->
+            <div>
+              <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                {{ $t('users.role') }}
+              </label>
+              <UBadge :color="userData.is_superuser ? 'error' : 'info'" variant="soft" size="lg">
+                {{ userData.is_superuser ? 'Superuser' : 'User' }}
+              </UBadge>
+            </div>
+
+            <!-- Created At -->
+            <div>
+              <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                {{ $t('users.createdAt') }}
+              </label>
+              <div class="flex items-center gap-2">
+                <UIcon name="i-lucide-calendar" class="w-5 h-5 text-gray-400" />
+                <p class="text-base text-gray-900 dark:text-white">
+                  {{ formatDate(userData.created_at) }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </UCard>
+
+      <!-- Edit Mode -->
+      <UCard v-else>
+        <template #header>
+          <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+            {{ $t('users.editUser') || 'Edit User' }}
+          </h3>
+        </template>
+
+        <form class="space-y-6" @submit.prevent="handleUpdate">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Email -->
+            <div class="space-y-2">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                {{ $t('auth.email') }}
+                <span class="text-red-500">*</span>
+              </label>
+              <UInput
+                v-model="editForm.email"
+                type="email"
+                placeholder="user@example.com"
+                size="lg"
+                icon="i-lucide-mail"
+                :disabled="editing"
+                required
+              />
+            </div>
+
+            <!-- Username -->
+            <div class="space-y-2">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                {{ $t('auth.username') }}
+                <span class="text-red-500">*</span>
+              </label>
+              <UInput
+                v-model="editForm.username"
+                placeholder="username"
+                size="lg"
+                icon="i-lucide-user"
+                :disabled="editing"
+                required
+              />
+            </div>
+
+            <!-- Full Name -->
+            <div class="space-y-2 md:col-span-2">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                {{ $t('auth.fullName') }}
+              </label>
+              <UInput
+                v-model="editForm.full_name"
+                placeholder="John Doe"
+                size="lg"
+                icon="i-lucide-user-circle"
+                :disabled="editing"
+              />
+            </div>
+          </div>
+
+          <!-- Status Toggle -->
           <div class="space-y-2">
-            <UButton block variant="soft" color="primary" icon="i-lucide-mail">
-              Send Email
-            </UButton>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              {{ $t('users.status') }}
+            </label>
+            <div class="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+              <UToggle v-model="editForm.is_active" :disabled="editing" size="lg" />
+              <div>
+                <p class="text-sm font-medium text-gray-900 dark:text-white">
+                  {{ editForm.is_active ? $t('users.active') : $t('users.inactive') }}
+                </p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">
+                  {{
+                    editForm.is_active
+                      ? 'User can login and access the system'
+                      : 'User account is disabled'
+                  }}
+                </p>
+              </div>
+            </div>
+          </div>
 
+          <!-- Actions -->
+          <div class="flex justify-end gap-3 pt-6 border-t border-gray-200 dark:border-gray-800">
             <UButton
-              block
-              variant="soft"
-              :color="userData.is_active ? 'warning' : 'success'"
-              :icon="userData.is_active ? 'i-lucide-user-x' : 'i-lucide-user-check'"
-              @click="toggleStatus"
+              type="button"
+              variant="ghost"
+              color="neutral"
+              size="lg"
+              :disabled="editing"
+              @click="toggleMode"
             >
-              {{ userData.is_active ? 'Deactivate' : 'Activate' }}
+              {{ $t('common.cancel') }}
             </UButton>
-
-            <UButton
-              block
-              variant="soft"
-              color="error"
-              icon="i-lucide-trash-2"
-              @click="handleDelete"
-            >
-              Delete User
+            <UButton type="submit" icon="i-lucide-save" size="lg" :loading="editing">
+              {{ $t('common.save') }}
             </UButton>
           </div>
-        </UCard>
-      </div>
+        </form>
+      </UCard>
     </div>
 
-    <UAlert
-      v-else
-      color="error"
-      variant="soft"
-      title="User not found"
-      description="The requested user could not be found."
-    />
+    <div v-else class="text-center py-12">
+      <p class="text-gray-500 dark:text-gray-400">
+        {{ $t('users.userNotFound') || 'User not found' }}
+      </p>
+    </div>
   </div>
 </template>

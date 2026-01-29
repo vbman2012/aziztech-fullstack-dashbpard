@@ -4,6 +4,7 @@
  */
 import type { UseFetchOptions } from 'nuxt/app'
 import { useRuntimeConfig, useCookie, useFetch, navigateTo } from '#imports'
+import { logger } from '~/utils/logger'
 
 export const useApi = () => {
   const config = useRuntimeConfig()
@@ -18,17 +19,43 @@ export const useApi = () => {
    */
   const apiFetch = $fetch.create({
     baseURL,
-    async onRequest({ options }) {
+    async onRequest({ request, options }) {
+      // Log API request in development
+      logger.debug('API Request', {
+        url: request,
+        method: options.method || 'GET',
+        hasAuth: !!accessToken.value
+      })
+
       // Add auth header if token exists
       if (accessToken.value) {
         options.headers = new Headers(options.headers)
         options.headers.set('Authorization', `Bearer ${accessToken.value}`)
       }
     },
-    async onResponseError({ response }) {
+    async onResponse({ request, response }) {
+      // Log successful API response
+      logger.debug('API Response', {
+        url: request,
+        status: response.status,
+        statusText: response.statusText
+      })
+    },
+    async onResponseError({ request, response, options }) {
+      // Log API error
+      logger.error('API Error', new Error(`${response.status} ${response.statusText}`), {
+        url: request,
+        method: options.method || 'GET',
+        status: response.status,
+        statusText: response.statusText,
+        data: response._data
+      })
+
       // Handle 401 Unauthorized - try to refresh token
       if (response.status === 401 && refreshToken.value) {
         try {
+          logger.info('Attempting token refresh')
+
           // Attempt token refresh
           const data = await $fetch<{
             access_token: string
@@ -42,6 +69,8 @@ export const useApi = () => {
           accessToken.value = data.access_token
           refreshToken.value = data.refresh_token
 
+          logger.info('Token refresh successful')
+
           // Retry original request
           return $fetch(response.url, {
             ...response._data,
@@ -52,11 +81,22 @@ export const useApi = () => {
           })
         } catch (error) {
           // Refresh failed, clear tokens and redirect to login
+          logger.warn('Token refresh failed, redirecting to login', {
+            error: error instanceof Error ? error.message : String(error)
+          })
+
           accessToken.value = null
           refreshToken.value = null
           navigateTo('/login')
         }
       }
+    },
+    async onRequestError({ request, error, options }) {
+      // Log request error (network error, timeout, etc.)
+      logger.error('API Request Error', error as Error, {
+        url: request,
+        method: options.method || 'GET'
+      })
     }
   })
 

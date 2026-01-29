@@ -1,6 +1,6 @@
 # pdf-services Monorepo
 
-A modern Turborepo monorepo for the PDF Services application.
+A modern Turborepo monorepo for the Management System application.
 
 ## Structure
 

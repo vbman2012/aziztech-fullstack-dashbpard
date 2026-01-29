@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "PDF Services",
+    "appName": "Management System",
     "welcome": "Welcome",
     "loading": "Loading...",
     "save": "Save",
@@ -23,7 +23,10 @@
     "no": "No",
     "language": "Language",
     "view": "View",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "menu": "Menu",
+    "clear": "Clear",
+    "export": "Export"
   },
   "auth": {
     "login": "Sign In",
@@ -59,7 +62,18 @@
     "users": "Users",
     "roles": "Roles & Permissions",
     "settings": "Settings",
-    "profile": "Profile"
+    "profile": "Profile",
+    "main": "Main",
+    "management": "Management",
+    "content": "Content",
+    "system": "System",
+    "analytics": "Analytics",
+    "permissions": "Permissions",
+    "documents": "Documents",
+    "media": "Media",
+    "logs": "System Logs",
+    "help": "Help & Support",
+    "documentation": "Documentation"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -79,9 +93,11 @@
     "title": "Users",
     "list": "User List",
     "createUser": "Create User",
+    "createUserDescription": "Create a new user account",
     "editUser": "Edit User",
     "deleteUser": "Delete User",
     "userDetails": "User Details",
+    "userNotFound": "User not found",
     "searchUsers": "Search users...",
     "status": "Status",
     "active": "Active",
@@ -120,11 +136,11 @@
     "serverError": "Server error. Please try again later."
   },
   "footer": {
-    "copyright": "© {year} PDF Services. All rights reserved.",
+    "copyright": "© {year} Management System. All rights reserved.",
     "builtWith": "Built with Nuxt UI"
   },
   "hero": {
-    "title": "PDF Services Platform",
+    "title": "Management System Platform",
     "subtitle": "Advanced document processing with powerful tools and seamless collaboration",
     "features": {
       "secure": {
@@ -155,7 +171,6 @@
     "exportCsv": "Export as CSV",
     "exportJson": "Export as JSON",
     "exportSelected": "Export selected",
-    "import": "Import",
     "noData": "No data available",
     "showing": "Showing {from} to {to} of {total} entries",
     "selectedCount": "{count} selected",
@@ -189,6 +204,7 @@
       "isNotEmpty": "Is not empty"
     },
     "import": {
+      "import": "Import",
       "unsupportedFormat": "Unsupported file format",
       "invalidRow": "Invalid row data",
       "error": "Failed to import file"

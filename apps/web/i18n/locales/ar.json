@@ -23,7 +23,10 @@
     "no": "لا",
     "language": "اللغة",
     "view": "عرض",
-    "refresh": "تحديث"
+    "refresh": "تحديث",
+    "menu": "القائمة",
+    "clear": "مسح",
+    "export": "تصدير"
   },
   "auth": {
     "login": "تسجيل الدخول",
@@ -59,7 +62,18 @@
     "users": "المستخدمون",
     "roles": "الأدوار والصلاحيات",
     "settings": "الإعدادات",
-    "profile": "الملف الشخصي"
+    "profile": "الملف الشخصي",
+    "main": "الرئيسية",
+    "management": "الإدارة",
+    "content": "المحتوى",
+    "system": "النظام",
+    "analytics": "التحليلات",
+    "permissions": "الصلاحيات",
+    "documents": "المستندات",
+    "media": "الوسائط",
+    "logs": "سجلات النظام",
+    "help": "المساعدة والدعم",
+    "documentation": "التوثيق"
   },
   "dashboard": {
     "title": "لوحة التحكم",
@@ -79,9 +93,11 @@
     "title": "المستخدمون",
     "list": "قائمة المستخدمين",
     "createUser": "إنشاء مستخدم",
+    "createUserDescription": "إنشاء حساب مستخدم جديد",
     "editUser": "تعديل المستخدم",
     "deleteUser": "حذف المستخدم",
     "userDetails": "تفاصيل المستخدم",
+    "userNotFound": "لم يتم العثور على المستخدم",
     "searchUsers": "البحث عن المستخدمين...",
     "status": "الحالة",
     "active": "نشط",
@@ -155,7 +171,6 @@
     "exportCsv": "تصدير كـ CSV",
     "exportJson": "تصدير كـ JSON",
     "exportSelected": "تصدير المحدد",
-    "import": "استيراد",
     "noData": "لا توجد بيانات",
     "showing": "عرض {from} إلى {to} من {total} سجل",
     "selectedCount": "{count} محدد",
@@ -189,6 +204,7 @@
       "isNotEmpty": "غير فارغ"
     },
     "import": {
+      "import": "استيراد",
       "unsupportedFormat": "صيغة الملف غير مدعومة",
       "invalidRow": "بيانات الصف غير صالحة",
       "error": "فشل استيراد الملف"

@@ -1,6 +1,6 @@
 # Database Migrations
 
-This directory contains Alembic database migrations for the PDF Services API.
+This directory contains Alembic database migrations for the Management System API.
 
 ## Quick Start
 
@@ -77,6 +77,7 @@ alembic history --verbose
 ### Migration Naming
 
 Use descriptive names that explain what the migration does:
+
 - ✅ `add_user_email_verification`
 - ✅ `create_roles_and_permissions_tables`
 - ❌ `update_db`
@@ -85,6 +86,7 @@ Use descriptive names that explain what the migration does:
 ### Review Auto-generated Migrations
 
 Always review auto-generated migrations before applying:
+
 - Check for unintended changes
 - Verify data type changes are correct
 - Add data migrations if needed
@@ -98,13 +100,13 @@ For migrations that require data transformation:
 def upgrade() -> None:
     # Schema changes
     op.add_column('users', sa.Column('full_name', sa.String(255)))
-    
+
     # Data migration
     connection = op.get_bind()
     connection.execute(
         "UPDATE users SET full_name = first_name || ' ' || last_name"
     )
-    
+
     # Cleanup
     op.drop_column('users', 'first_name')
     op.drop_column('users', 'last_name')

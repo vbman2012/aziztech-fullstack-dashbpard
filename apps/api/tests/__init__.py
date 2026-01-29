@@ -1,5 +1,5 @@
 """
-PDF Services API - Test Suite
+Management System API - Test Suite
 
-This package contains all tests for the PDF Services API.
+This package contains all tests for the Management System API.
 """

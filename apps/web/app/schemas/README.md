@@ -1,4 +1,4 @@
-# Zod Validation in PDF Services
+# Zod Validation in Management System
 
 This project uses [Zod](https://zod.dev/) for runtime type validation and schema definition.
 
@@ -28,131 +28,130 @@ app/
 ### Basic Form Validation
 
 ```typescript
-import { loginSchema } from "~/schemas/auth";
-import { safeParseForm } from "~/utils/zod";
+import { loginSchema } from '~/schemas/auth'
+import { safeParseForm } from '~/utils/zod'
 
 const form = reactive({
-  username: "",
-  password: "",
-});
+  username: '',
+  password: ''
+})
 
 const handleSubmit = () => {
-  const result = safeParseForm(loginSchema, form);
+  const result = safeParseForm(loginSchema, form)
 
   if (!result.success) {
     // Handle validation errors
-    console.log(result.errors); // { username: '...', password: '...' }
-    return;
+    console.log(result.errors) // { username: '...', password: '...' }
+    return
   }
 
   // Form is valid, proceed
-  const validData = result.data;
-};
+  const validData = result.data
+}
 ```
 
 ### Using the Form Composable
 
 ```typescript
-import { registerSchema } from "~/schemas/auth";
-import { useZodForm } from "~/utils/zod";
+import { registerSchema } from '~/schemas/auth'
+import { useZodForm } from '~/utils/zod'
 
 const form = reactive({
-  email: "",
-  username: "",
-  password: "",
-  confirmPassword: "",
-  acceptTerms: false,
-});
+  email: '',
+  username: '',
+  password: '',
+  confirmPassword: '',
+  acceptTerms: false
+})
 
-const { errors, validate, validateField, clearFieldError } =
-  useZodForm(registerSchema);
+const { errors, validate, validateField, clearFieldError } = useZodForm(registerSchema)
 
 // Validate entire form
 const handleSubmit = () => {
-  const result = validate(form);
+  const result = validate(form)
 
   if (!result.success) {
-    return; // Errors are automatically updated
+    return // Errors are automatically updated
   }
 
   // Form is valid
-  submitRegistration(result.data);
-};
+  submitRegistration(result.data)
+}
 
 // Validate single field on blur
 const handleBlur = (field: keyof typeof form) => {
-  validateField(field, form[field]);
-};
+  validateField(field, form[field])
+}
 
 // Clear error on input
 const handleInput = (field: keyof typeof form) => {
-  clearFieldError(field);
-};
+  clearFieldError(field)
+}
 ```
 
 ### API Response Validation
 
 ```typescript
-import { userResponseSchema } from "~/schemas/user";
-import { apiResponseSchema } from "~/schemas/api";
+import { userResponseSchema } from '~/schemas/user'
+import { apiResponseSchema } from '~/schemas/api'
 
 // Validate API response
 const fetchUser = async (id: number) => {
-  const response = await $fetch(`/users/${id}`);
+  const response = await $fetch(`/users/${id}`)
 
   // Parse and validate response
-  const result = apiResponseSchema(userResponseSchema).safeParse(response);
+  const result = apiResponseSchema(userResponseSchema).safeParse(response)
 
   if (!result.success) {
-    console.error("Invalid API response", result.error);
-    throw new Error("Invalid data received from server");
+    console.error('Invalid API response', result.error)
+    throw new Error('Invalid data received from server')
   }
 
-  return result.data;
-};
+  return result.data
+}
 ```
 
 ### Creating Custom Schemas
 
 ```typescript
-import { z } from "zod";
-import { stringSchema } from "~/utils/zod";
+import { z } from 'zod'
+import { stringSchema } from '~/utils/zod'
 
 // Simple schema
 export const documentSchema = z.object({
   title: stringSchema({ min: 3, max: 100 }),
   description: stringSchema({ min: 10, max: 500, required: false }),
   tags: z.array(z.string()).min(1).max(10),
-  status: z.enum(["draft", "published", "archived"]),
-});
+  status: z.enum(['draft', 'published', 'archived'])
+})
 
-export type Document = z.infer<typeof documentSchema>;
+export type Document = z.infer<typeof documentSchema>
 ```
 
 ### Schema Composition
 
 ```typescript
-import { z } from "zod";
+import { z } from 'zod'
 
 // Base schema
 const baseUserSchema = z.object({
   email: emailSchema,
-  username: usernameSchema,
-});
+  username: usernameSchema
+})
 
 // Extended schema
 const adminUserSchema = baseUserSchema.extend({
-  role: z.enum(["admin", "superuser"]),
-  permissions: z.array(z.string()),
-});
+  role: z.enum(['admin', 'superuser']),
+  permissions: z.array(z.string())
+})
 
 // Partial schema (all fields optional)
-const updateUserSchema = baseUserSchema.partial();
+const updateUserSchema = baseUserSchema.partial()
 
 // Pick specific fields
 const userPreviewSchema = baseUserSchema.pick({
-  username: true,
-});
+  username: true
+})
 ```
 
 ## Available Schemas
@@ -189,7 +188,7 @@ const userPreviewSchema = baseUserSchema.pick({
 Safely parse form data and return errors in a user-friendly format.
 
 ```typescript
-const result = safeParseForm(loginSchema, form);
+const result = safeParseForm(loginSchema, form)
 if (!result.success) {
   // result.errors: { field: 'error message' }
 }
@@ -200,7 +199,7 @@ if (!result.success) {
 Convert Zod error to flat object of field errors.
 
 ```typescript
-const fieldErrors = zodErrorToFieldErrors(zodError);
+const fieldErrors = zodErrorToFieldErrors(zodError)
 // { 'user.email': 'Invalid email', 'user.age': 'Must be a number' }
 ```
 
@@ -233,19 +232,19 @@ Customize error messages using the second parameter:
 
 ```typescript
 const schema = z.object({
-  email: z.string().email("Please enter a valid email address"),
-  age: z.number().min(18, "You must be at least 18 years old"),
-});
+  email: z.string().email('Please enter a valid email address'),
+  age: z.number().min(18, 'You must be at least 18 years old')
+})
 ```
 
 Or use predefined messages from `~/utils/zod.ts`:
 
 ```typescript
-import { errorMessages } from "~/utils/zod";
+import { errorMessages } from '~/utils/zod'
 
 const schema = z.object({
-  password: z.string().min(8, errorMessages.password.min),
-});
+  password: z.string().min(8, errorMessages.password.min)
+})
 ```
 
 ## Resources

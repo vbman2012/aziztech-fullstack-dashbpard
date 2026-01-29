@@ -5,6 +5,7 @@
 import { computed, ref } from 'vue'
 import { useState, useCookie, useRouter, navigateTo } from '#imports'
 import { useApi } from './useApi'
+import { logger } from '~/utils/logger'
 import type { LoginRequest, RegisterRequest, Token, UserResponse } from '~/types/api'
 
 export const useAuth = () => {
@@ -32,6 +33,7 @@ export const useAuth = () => {
   const login = async (credentials: LoginRequest) => {
     try {
       isLoading.value = true
+      logger.info('Login attempt', { username: credentials.username })
 
       const data = await apiFetch<Token>('/auth/login', {
         method: 'POST',
@@ -45,11 +47,14 @@ export const useAuth = () => {
       // Fetch user profile
       await fetchUser()
 
+      logger.info('Login successful', { username: credentials.username })
+
       // Redirect to dashboard
       await router.push('/dashboard')
 
       return { success: true }
     } catch (error: any) {
+      logger.error('Login failed', error, { username: credentials.username })
       return {
         success: false,
         error: error.data?.detail || 'Login failed'
@@ -65,11 +70,14 @@ export const useAuth = () => {
   const register = async (data: RegisterRequest) => {
     try {
       isLoading.value = true
+      logger.info('Registration attempt', { username: data.username, email: data.email })
 
       await apiFetch('/auth/register', {
         method: 'POST',
         body: data
       })
+
+      logger.info('Registration successful', { username: data.username })
 
       // Auto-login after registration
       return await login({
@@ -77,6 +85,7 @@ export const useAuth = () => {
         password: data.password
       })
     } catch (error: any) {
+      logger.error('Registration failed', error, { username: data.username, email: data.email })
       return {
         success: false,
         error: error.data?.detail || 'Registration failed'
@@ -91,14 +100,18 @@ export const useAuth = () => {
    */
   const logout = async () => {
     try {
+      logger.info('Logout initiated', { username: user.value?.username })
       await apiFetch('/auth/logout', { method: 'POST' })
     } catch (error) {
+      logger.warn('Logout API call failed', { error })
       // Ignore errors on logout
     } finally {
       // Clear tokens and user state
       accessToken.value = null
       refreshToken.value = null
       user.value = null
+
+      logger.info('Logout complete')
 
       // Redirect to login
       await router.push('/login')
@@ -110,10 +123,13 @@ export const useAuth = () => {
    */
   const fetchUser = async () => {
     try {
+      logger.debug('Fetching user profile')
       const data = await apiFetch<UserResponse>('/auth/me')
       user.value = data
+      logger.debug('User profile fetched', { username: data.username, email: data.email })
       return data
     } catch (error) {
+      logger.error('Failed to fetch user profile', error as Error)
       user.value = null
       throw error
     }

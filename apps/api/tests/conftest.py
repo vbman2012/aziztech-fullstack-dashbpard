@@ -1,5 +1,5 @@
 """
-Pytest configuration and fixtures for the PDF Services API tests.
+Pytest configuration and fixtures for the Management System API tests.
 """
 
 import pytest

@@ -90,22 +90,22 @@ onMounted(() => {
 
     <!-- Left side - Login Form -->
     <div
-      class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-950"
+      class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-8 sm:py-12 bg-white dark:bg-gray-950"
     >
-      <div class="w-full max-w-md space-y-8">
+      <div class="w-full max-w-md space-y-6 sm:space-y-8">
         <!-- Logo and Header -->
         <div class="text-center">
-          <div class="flex justify-center mb-6">
+          <div class="flex justify-center mb-4 sm:mb-6">
             <div
-              class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg"
+              class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg"
             >
-              <UIcon name="i-lucide-file-text" class="w-6 h-6 text-white" />
+              <UIcon name="i-lucide-file-text" class="w-6 h-6 sm:w-7 sm:h-7 text-white" />
             </div>
           </div>
-          <h2 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
             {{ $t('auth.welcomeBack') }}
           </h2>
-          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-2 text-sm sm:text-base text-gray-600 dark:text-gray-400">
             {{ $t('auth.signInMessage') }}
           </p>
         </div>
@@ -114,34 +114,38 @@ onMounted(() => {
         <UCard
           class="overflow-hidden bg-white dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-gray-800 rounded-2xl shadow-xl"
         >
-          <form class="space-y-5 p-8 sm:p-10" @submit.prevent="handleLogin">
+          <form class="space-y-6 p-6 sm:p-8 md:p-10" @submit.prevent="handleLogin">
             <!-- Username/Email Input -->
             <div class="space-y-2 w-full">
               <label
                 for="username"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
               >
                 {{ $t('auth.usernameOrEmail') }}
                 <span class="text-red-500">*</span>
               </label>
-              <UInput
-                id="username"
-                v-model="form.username"
-                name="username"
-                type="text"
-                placeholder="admin@pdfservices.com"
-                size="xl"
-                :disabled="isLoading"
-                autocomplete="username"
-                icon="i-lucide-user"
-                class="w-full text-base h-12 px-4 py-3 ps-12 rounded-lg placeholder-gray-400 dark:placeholder-gray-500"
-                :ui="{
-                  base: 'relative w-full block',
-                  leadingIcon: 'flex-shrink-0 text-gray-400 dark:text-gray-500 ms-3.5 w-5 h-5'
-                }"
-                @input="errors.username = ''"
-              />
-              <p v-if="errors.username" class="text-sm text-red-500 dark:text-red-400">
+              <div class="relative">
+                <UIcon
+                  name="i-lucide-user"
+                  class="absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500 pointer-events-none z-10"
+                />
+                <UInput
+                  id="username"
+                  v-model="form.username"
+                  name="username"
+                  type="text"
+                  placeholder="admin@pdfservices.com"
+                  size="xl"
+                  :disabled="isLoading"
+                  autocomplete="username"
+                  class="w-full [&>input]:ps-12 [&>input]:pe-4 [&>input]:py-3 [&>input]:rounded-lg [&>input]:placeholder-gray-400 dark:[&>input]:placeholder-gray-500"
+                  :ui="{
+                    base: 'relative w-full'
+                  }"
+                  @input="errors.username = ''"
+                />
+              </div>
+              <p v-if="errors.username" class="text-sm text-red-500 dark:text-red-400 mt-1.5">
                 {{ errors.username }}
               </p>
             </div>
@@ -150,47 +154,53 @@ onMounted(() => {
             <div class="space-y-2 w-full">
               <label
                 for="password"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
               >
                 {{ $t('auth.password') }}
                 <span class="text-red-500">*</span>
               </label>
-              <UInput
-                id="password"
-                v-model="form.password"
-                name="password"
-                :type="showPassword ? 'text' : 'password'"
-                placeholder="Enter your password"
-                size="xl"
-                :disabled="isLoading"
-                autocomplete="current-password"
-                icon="i-lucide-lock"
-                class="w-full text-base h-12 px-4 py-3 ps-12 rounded-lg placeholder-gray-400 dark:placeholder-gray-500"
-                :ui="{
-                  base: 'relative w-full block',
-                  leadingIcon: 'flex-shrink-0 text-gray-400 dark:text-gray-500 ms-3.5 w-5 h-5'
-                }"
-                @input="errors.password = ''"
-              >
-                <template #trailing>
-                  <UButton
-                    :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-                    color="neutral"
-                    variant="ghost"
-                    size="sm"
-                    :padded="false"
-                    class="hover:bg-transparent"
-                    @click="showPassword = !showPassword"
-                  />
-                </template>
-              </UInput>
-              <p v-if="errors.password" class="text-sm text-red-500 dark:text-red-400">
+              <div class="relative">
+                <UIcon
+                  name="i-lucide-lock"
+                  class="absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500 pointer-events-none z-10"
+                />
+                <UInput
+                  id="password"
+                  v-model="form.password"
+                  name="password"
+                  :type="showPassword ? 'text' : 'password'"
+                  placeholder="Enter your password"
+                  size="xl"
+                  :disabled="isLoading"
+                  autocomplete="current-password"
+                  class="w-full [&>input]:ps-12 [&>input]:pe-12 [&>input]:py-3 [&>input]:rounded-lg [&>input]:placeholder-gray-400 dark:[&>input]:placeholder-gray-500"
+                  :ui="{
+                    base: 'relative w-full'
+                  }"
+                  @input="errors.password = ''"
+                >
+                  <template #trailing>
+                    <UButton
+                      :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+                      color="neutral"
+                      variant="ghost"
+                      size="sm"
+                      :padded="false"
+                      class="hover:bg-transparent -me-2"
+                      @click="showPassword = !showPassword"
+                    />
+                  </template>
+                </UInput>
+              </div>
+              <p v-if="errors.password" class="text-sm text-red-500 dark:text-red-400 mt-1.5">
                 {{ errors.password }}
               </p>
             </div>
 
             <!-- Remember Me & Forgot Password -->
-            <div class="flex items-center justify-between pt-1">
+            <div
+              class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0 pt-1"
+            >
               <UCheckbox
                 v-model="rememberMe"
                 :label="$t('auth.rememberMe')"
@@ -204,7 +214,7 @@ onMounted(() => {
                 :padded="false"
                 size="sm"
                 disabled
-                class="text-sm font-medium"
+                class="text-sm font-medium self-start sm:self-auto"
               >
                 {{ $t('auth.forgotPassword') }}
               </UButton>
@@ -218,7 +228,7 @@ onMounted(() => {
               icon="i-lucide-alert-circle"
               :title="error"
               :close-button="{ icon: 'i-lucide-x', color: 'neutral', variant: 'ghost' }"
-              class="rounded-lg p-4"
+              class="rounded-lg"
               @close="error = null"
             />
 
@@ -230,48 +240,50 @@ onMounted(() => {
               :loading="isLoading"
               :disabled="!canSubmit"
               icon="i-lucide-log-in"
-              class="rounded-lg px-6 py-3.5 font-semibold text-base shadow-lg shadow-primary-500/20 hover:shadow-xl hover:shadow-primary-500/30 transition-all duration-200"
+              class="rounded-lg font-semibold shadow-lg shadow-primary-500/20 hover:shadow-xl hover:shadow-primary-500/30 transition-all duration-200 px-6 py-3.5"
             >
               {{ $t('auth.login') }}
             </UButton>
           </form>
 
           <!-- Divider -->
-          <div class="relative my-8">
-            <div class="absolute inset-0 flex items-center">
-              <div class="w-full border-t border-gray-200 dark:border-gray-800" />
+          <div class="relative px-6 sm:px-8 md:px-10">
+            <div class="relative my-6">
+              <div class="absolute inset-0 flex items-center">
+                <div class="w-full border-t border-gray-200 dark:border-gray-800" />
+              </div>
+              <div class="relative flex justify-center text-sm">
+                <span class="px-4 bg-white dark:bg-gray-900 text-gray-500">
+                  {{ $t('auth.continueWith') }}
+                </span>
+              </div>
             </div>
-            <div class="relative flex justify-center text-sm">
-              <span class="px-2 bg-white dark:bg-gray-900 text-gray-500">
-                {{ $t('auth.continueWith') }}
-              </span>
-            </div>
-          </div>
 
-          <!-- Social Login (Placeholder) -->
-          <div class="grid grid-cols-2 gap-4">
-            <UButton
-              color="neutral"
-              variant="outline"
-              block
-              size="lg"
-              icon="i-simple-icons-google"
-              disabled
-              class="rounded-lg px-4 py-3 font-medium"
-            >
-              {{ $t('auth.google') }}
-            </UButton>
-            <UButton
-              color="neutral"
-              variant="outline"
-              block
-              size="lg"
-              icon="i-simple-icons-github"
-              disabled
-              class="rounded-lg px-4 py-3 font-medium"
-            >
-              {{ $t('auth.github') }}
-            </UButton>
+            <!-- Social Login (Placeholder) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pb-6 sm:pb-8 md:pb-10">
+              <UButton
+                color="neutral"
+                variant="outline"
+                block
+                size="lg"
+                icon="i-simple-icons-google"
+                disabled
+                class="rounded-lg font-medium px-4 py-3"
+              >
+                {{ $t('auth.google') }}
+              </UButton>
+              <UButton
+                color="neutral"
+                variant="outline"
+                block
+                size="lg"
+                icon="i-simple-icons-github"
+                disabled
+                class="rounded-lg font-medium px-4 py-3"
+              >
+                {{ $t('auth.github') }}
+              </UButton>
+            </div>
           </div>
         </UCard>
 

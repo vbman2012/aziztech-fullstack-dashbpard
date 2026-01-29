@@ -11,14 +11,14 @@ class Settings(BaseSettings):
     """Application settings with environment variable support."""
 
     # Application
-    PROJECT_NAME: str = "PDF Services API"
+    PROJECT_NAME: str = "Management System API"
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
     DEBUG: bool = False
 
     # CORS
     ALLOWED_ORIGINS: list[str] = Field(
-        default=["http://localhost:3000", "http://localhost:5173"],
+        default=["http://localhost:3000","http://localhost:3002", "http://localhost:5173"],
         description="List of allowed origins for CORS",
     )
 

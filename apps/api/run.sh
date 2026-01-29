@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# PDF Services API Startup Script
+# Management System API Startup Script
 
-echo "🚀 Starting PDF Services API..."
+echo "🚀 Starting Management System API..."
 
 # Check if .env exists
 if [ ! -f .env ]; then

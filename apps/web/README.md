@@ -1,4 +1,4 @@
-# PDF Services - Frontend Dashboard
+# Management System - Frontend Dashboard
 
 Advanced Nuxt 4 dashboard application with authentication, user management, and role-based access control.
 
@@ -143,9 +143,9 @@ All `/dashboard/*` routes are protected by the `auth` middleware:
 
 ```typescript
 definePageMeta({
-  middleware: "auth",
-  layout: "dashboard",
-});
+  middleware: 'auth',
+  layout: 'dashboard'
+})
 ```
 
 ## 📡 API Integration
@@ -153,13 +153,13 @@ definePageMeta({
 ### useApi Composable
 
 ```typescript
-const { apiFetch, useApiFetch } = useApi();
+const { apiFetch, useApiFetch } = useApi()
 
 // Fetch with $fetch
-const data = await apiFetch("/users");
+const data = await apiFetch('/users')
 
 // Composable-friendly fetch
-const { data, pending, refresh } = await useApiFetch("/users");
+const { data, pending, refresh } = await useApiFetch('/users')
 ```
 
 ### useAuth Composable
@@ -174,8 +174,8 @@ const {
   register, // Register function
   logout, // Logout function
   fetchUser, // Refresh user
-  hasPermission, // Permission check
-} = useAuth();
+  hasPermission // Permission check
+} = useAuth()
 ```
 
 ## 🎨 UI Components
@@ -223,8 +223,8 @@ NUXT_PUBLIC_API_BASE=http://localhost:8000/api/v1
 Access in code:
 
 ```typescript
-const config = useRuntimeConfig();
-const apiBase = config.public.apiBase;
+const config = useRuntimeConfig()
+const apiBase = config.public.apiBase
 ```
 
 ## 📄 Available Pages

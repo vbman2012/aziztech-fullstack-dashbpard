@@ -1,4 +1,4 @@
-# PDF Services API
+# Management System API
 
 Production-ready FastAPI backend with authentication, authorization, and role-based access control (RBAC).
 

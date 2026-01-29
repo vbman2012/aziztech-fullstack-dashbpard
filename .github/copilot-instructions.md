@@ -1,9 +1,11 @@
-# PDF Services - AI Coding Agent Instructions
+# Management System - AI Coding Agent Instructions
+
 # Copilot Instructions
 
 You are working in a production-grade repository.
 
 Stack:
+
 - Python 3.12 + FastAPI
 - uv for dependency management
 - Nuxt 4.2 + Nuxt UI v4 + Tailwind CSS
@@ -11,6 +13,7 @@ Stack:
 ---
 
 ## Core Engineering Principles
+
 - SOLID principles are mandatory
 - Follow Clean Architecture boundaries
 - Prefer composition over inheritance
@@ -19,6 +22,7 @@ Stack:
 ---
 
 ## General Rules
+
 - Minimal diffs only
 - No speculative features
 - No abstractions without usage
@@ -28,6 +32,7 @@ Stack:
 ---
 
 ## Backend (FastAPI)
+
 - Routers only handle HTTP concerns
 - Business logic lives in services
 - Services depend on abstractions, not implementations
@@ -39,6 +44,7 @@ Stack:
 ---
 
 ## Models & Validation
+
 - Pydantic models for I/O only
 - Domain models must be framework-agnostic
 - No ORM models leaking into API schemas
@@ -46,6 +52,7 @@ Stack:
 ---
 
 ## uv Rules
+
 - Use `uv add` / `uv remove`
 - Do not suggest pip, poetry, or conda
 - Lock file changes must be intentional
@@ -53,6 +60,7 @@ Stack:
 ---
 
 ## Frontend (Nuxt)
+
 - Pages orchestrate, components render
 - Composables contain logic only
 - No business logic inside components
@@ -62,6 +70,7 @@ Stack:
 ---
 
 ## Cost & Maintainability
+
 - Fewer files > many tiny files
 - Prefer clarity over patterns
 - Avoid overengineering
@@ -70,6 +79,7 @@ Stack:
 ---
 
 ## Safety
+
 - Never hardcode secrets
 - No auth, CORS, or security changes unless requested
 - Assume production environment
@@ -77,28 +87,30 @@ Stack:
 ---
 
 ## When Requirements Are Unclear
+
 Ask ONE question and stop.
 
-
 ## When Unsure
+
 - Stop
 - Ask ONE clear question
 - Do not guess
 
-
 ## Safety
+
 - Do NOT suggest insecure defaults
 - Never hardcode secrets, tokens, or credentials
 - Assume this project may run on production servers
 
 ## Workflow
+
 - Make small, focused changes
 - Explain reasoning briefly in comments only when needed
 - Ask for clarification if requirements are ambiguous
 
 ## Project Overview
 
-This is a **monorepo** for a PDF services application with two independent services:
+This is a **monorepo** for a Management System application with two independent services:
 
 - **`api/`**: Python backend with FastAPI (Python 3.12+, modern REST API architecture)
 - **`web/`**: Nuxt 4 frontend dashboard (TypeScript, Nuxt UI, Tailwind CSS 4)
@@ -551,7 +563,7 @@ def get_db():
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "PDF Services API"
+    PROJECT_NAME: str = "Management System API"
     API_V1_STR: str = "/api/v1"
     ALLOWED_ORIGINS: list[str] = ["http://localhost:3000"]
     SECRET_KEY: str
@@ -584,27 +596,27 @@ async def http_exception_handler(request, exc):
 ```typescript
 // web/app/composables/useApi.ts
 export const useApi = () => {
-  const config = useRuntimeConfig();
-  const baseURL = config.public.apiBase || "http://localhost:8000/api/v1";
+  const config = useRuntimeConfig()
+  const baseURL = config.public.apiBase || 'http://localhost:8000/api/v1'
 
   const apiFetch = $fetch.create({
     baseURL,
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json'
     },
     onRequest({ options }) {
-      const token = useCookie("auth_token");
+      const token = useCookie('auth_token')
       if (token.value) {
         options.headers = {
           ...options.headers,
-          Authorization: `Bearer ${token.value}`,
-        };
+          Authorization: `Bearer ${token.value}`
+        }
       }
-    },
-  });
+    }
+  })
 
-  return { apiFetch };
-};
+  return { apiFetch }
+}
 ```
 
 **Type-Safe API Calls** - Generate TypeScript types from Pydantic schemas:
@@ -612,16 +624,16 @@ export const useApi = () => {
 ```typescript
 // web/app/types/api.ts
 export interface ItemResponse {
-  id: number;
-  title: string;
-  description: string | null;
-  owner_id: number;
-  created_at: string;
+  id: number
+  title: string
+  description: string | null
+  owner_id: number
+  created_at: string
 }
 
 export interface ItemCreate {
-  title: string;
-  description?: string;
+  title: string
+  description?: string
 }
 ```
 
@@ -629,20 +641,20 @@ export interface ItemCreate {
 
 ```vue
 <script setup lang="ts">
-import type { ItemResponse } from "~/types/api";
+import type { ItemResponse } from '~/types/api'
 
-const { apiFetch } = useApi();
-const items = ref<ItemResponse[]>([]);
+const { apiFetch } = useApi()
+const items = ref<ItemResponse[]>([])
 
 const loadItems = async () => {
   try {
-    items.value = await apiFetch("/items");
+    items.value = await apiFetch('/items')
   } catch (error) {
     // Handle error with UNotification
   }
-};
+}
 
-onMounted(() => loadItems());
+onMounted(() => loadItems())
 </script>
 ```
 
@@ -654,7 +666,7 @@ The `web/` frontend is based on **Nuxt UI Starter Template**. Current content is
 - GitHub links point to `nuxt-ui-templates/starter`
 - Demo branding and marketing copy
 
-**When building features**: Replace template content with actual PDF services functionality. The structure and component patterns are the foundation to build upon.
+**When building features**: Replace template content with actual Management System functionality. The structure and component patterns are the foundation to build upon.
 
 ## FastAPI Best Practices (api/)
 

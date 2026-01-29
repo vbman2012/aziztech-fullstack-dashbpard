@@ -20,14 +20,14 @@ async def lifespan(app: FastAPI):
     Lifespan event handler for startup and shutdown.
     """
     # Startup
-    print("🚀 Starting up PDF Services API...")
+    print("🚀 Starting up Management System API...")
     init_db()
     print("✅ Database initialized")
 
     yield
 
     # Shutdown
-    print("👋 Shutting down PDF Services API...")
+    print("👋 Shutting down Management System API...")
 
 
 # Create FastAPI application
@@ -62,7 +62,7 @@ app.include_router(admin.router, prefix=settings.API_V1_STR)
 def root():
     """Root endpoint."""
     return {
-        "message": "PDF Services API",
+        "message": "Management System API",
         "version": settings.VERSION,
         "docs": "/docs",
         "redoc": "/redoc",
