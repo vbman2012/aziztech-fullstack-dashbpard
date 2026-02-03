@@ -14,6 +14,7 @@ from app.schemas.user import (
     LoginRequest,
     LogoutRequest,
     Message,
+    PasswordChangeRequest,
     RefreshTokenRequest,
     Token,
     UserCreate,
@@ -185,3 +186,35 @@ def logout(
         pass  # Token already invalid, ignore
 
     return Message(message="Successfully logged out")
+
+
+@router.post("/change-password", response_model=Message)
+def change_password(
+    password_data: PasswordChangeRequest,
+    current_user: CurrentUser,
+    user_service: UserService = Depends(get_user_service),
+):
+    """
+    Change the current user's password.
+
+    Requires the current password for verification.
+
+    - **current_password**: Current password for verification
+    - **new_password**: New password (minimum 8 characters)
+    """
+    # Verify current password
+    authenticated_user = user_service.authenticate(
+        current_user.username, password_data.current_password
+    )
+
+    if not authenticated_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect",
+        )
+
+    # Update password
+    from app.schemas.user import UserUpdate
+    user_service.update(current_user.id, UserUpdate(password=password_data.new_password))
+
+    return Message(message="Password changed successfully")

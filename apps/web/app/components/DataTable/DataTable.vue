@@ -67,7 +67,7 @@ const emit = defineEmits<{
   (e: 'update:page', page: number): void
   (e: 'update:pageSize', size: number): void
   (e: 'update:search', search: string): void
-  (e: 'update:sort', sort: { column: string | null; direction: 'asc' | 'desc' | null }): void
+  (e: 'update:sort', sort: { column: string | null, direction: 'asc' | 'desc' | null }): void
   (e: 'update:filters', filters: FilterCondition[]): void
   (e: 'update:selected', selected: T[]): void
   (e: 'export', format: ExportFormat, selectedOnly: boolean): void
@@ -127,7 +127,7 @@ const tableClasses = computed(() => ({
 
 const allColumns = computed(() => props.columns)
 
-const filterableColumns = computed(() => props.columns.filter((col) => col.filterable !== false))
+const filterableColumns = computed(() => props.columns.filter(col => col.filterable !== false))
 
 const activeFiltersCount = computed(() => filters.value.length + (search.value ? 1 : 0))
 
@@ -149,7 +149,7 @@ const totalColumns = computed(() => {
 })
 
 const pageSizeOptionsComputed = computed(() =>
-  props.pageSizeOptions.map((size) => ({
+  props.pageSizeOptions.map(size => ({
     label: String(size),
     value: size
   }))
@@ -174,11 +174,11 @@ function getCellValue(row: T, col: DataTableColumn<T>): any {
 
 function isSelected(row: T): boolean {
   const key = getRowKeyValue(row)
-  return selection.value.selected.some((s) => getRowKeyValue(s) === key)
+  return selection.value.selected.some(s => getRowKeyValue(s) === key)
 }
 
 function getVisibleActions(row: T): DataTableAction<T>[] {
-  return (props.actions || []).filter((action) => (action.show ? action.show(row) : true))
+  return (props.actions || []).filter(action => (action.show ? action.show(row) : true))
 }
 
 // Debounced search
@@ -726,7 +726,9 @@ defineExpose({
           </div>
 
           <div v-if="importResult?.errors?.length" class="space-y-2">
-            <p class="font-medium text-red-600">{{ $t('datatable.importErrors') }}:</p>
+            <p class="font-medium text-red-600">
+              {{ $t('datatable.importErrors') }}:
+            </p>
             <div class="max-h-40 overflow-y-auto space-y-1">
               <p v-for="error in importResult.errors" :key="error.row" class="text-sm text-red-600">
                 {{ $t('datatable.rowError', { row: error.row, message: error.message }) }}

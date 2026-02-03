@@ -79,7 +79,7 @@ const columns = computed<DataTableColumn<UserResponse>[]>(() => [
     sortable: true,
     filterable: true,
     filterType: 'date',
-    exportFormatter: (value) => formatDate(value)
+    exportFormatter: value => formatDate(value)
   }
 ])
 
@@ -231,7 +231,7 @@ const deleteUser = async (user: UserResponse) => {
 
 const bulkDeleteUsers = async (users: UserResponse[]) => {
   try {
-    await Promise.all(users.map((user) => apiFetch(`/users/${user.id}`, { method: 'DELETE' })))
+    await Promise.all(users.map(user => apiFetch(`/users/${user.id}`, { method: 'DELETE' })))
 
     toast.add({
       title: t('users.deleteSuccess'),
@@ -251,7 +251,7 @@ const bulkDeleteUsers = async (users: UserResponse[]) => {
 const bulkUpdateStatus = async (users: UserResponse[], status: boolean) => {
   try {
     await Promise.all(
-      users.map((user) =>
+      users.map(user =>
         apiFetch(`/users/${user.id}`, {
           method: 'PATCH',
           body: { is_active: status }

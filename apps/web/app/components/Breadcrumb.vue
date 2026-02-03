@@ -55,7 +55,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => {
     let icon: string | undefined
 
     // Map common segments to their i18n keys
-    const segmentMap: Record<string, { label: string; icon?: string }> = {
+    const segmentMap: Record<string, { label: string, icon?: string }> = {
       users: { label: t('nav.users'), icon: 'i-lucide-users' },
       roles: { label: t('nav.roles'), icon: 'i-lucide-shield' },
       permissions: { label: t('nav.permissions'), icon: 'i-lucide-lock' },

@@ -68,7 +68,7 @@ export function useDataTable<T extends Record<string, any>>(
   const columnsRef = isRef(initialColumns) ? initialColumns : ref(initialColumns)
   const visibleColumns = computed(() => {
     const cols = columnsRef.value as DataTableColumn<T>[]
-    return cols.filter((col) => col.visible !== false)
+    return cols.filter(col => col.visible !== false)
   })
 
   // Get row key value
@@ -109,7 +109,7 @@ export function useDataTable<T extends Record<string, any>>(
     filters.value.forEach((filter: FilterCondition) => {
       result = result.filter((row: T) => {
         // Find the column to get the correct data key
-        const column = cols.find((c) => c.id === filter.column)
+        const column = cols.find(c => c.id === filter.column)
         const dataKey = column?.key || filter.column
         const value = row[dataKey as keyof T]
         return applyFilter(value, filter)
@@ -209,9 +209,9 @@ export function useDataTable<T extends Record<string, any>>(
     const currentPageKeys = paginatedData.value.map(getRowKey)
     const selectedKeys = selection.value.selected.map(getRowKey)
 
-    const allSelected =
-      currentPageKeys.length > 0 &&
-      currentPageKeys.every((key: string | number) => selectedKeys.includes(key))
+    const allSelected
+      = currentPageKeys.length > 0
+        && currentPageKeys.every((key: string | number) => selectedKeys.includes(key))
     const someSelected = currentPageKeys.some((key: string | number) => selectedKeys.includes(key))
 
     selection.value.selectAll = allSelected
@@ -362,7 +362,7 @@ export function useDataTable<T extends Record<string, any>>(
 
   function toggleColumn(columnId: string) {
     const cols = columnsRef.value as DataTableColumn<T>[]
-    const column = cols.find((c) => c.id === columnId)
+    const column = cols.find(c => c.id === columnId)
     if (column) {
       column.visible = column.visible === false
     }
@@ -380,7 +380,7 @@ export function useDataTable<T extends Record<string, any>>(
     const dataToExport = selectedOnly ? selection.value.selected : processedData.value
     const cols = columnsRef.value as DataTableColumn<T>[]
     const columnsToExport = cols.filter(
-      (col) => col.visible !== false && (!exportColumns || exportColumns.includes(col.id))
+      col => col.visible !== false && (!exportColumns || exportColumns.includes(col.id))
     )
 
     let content = ''

@@ -2,8 +2,8 @@
 import { ref, computed } from 'vue'
 import { useI18n, useApi, useToast, useSeoMeta, definePageMeta } from '#imports'
 import { logger } from '~/utils/logger'
-import type { PermissionResponse, PermissionCreate } from '~/types/api'
-import type { DataTableColumn, DataTableAction } from '~/types/datatable'
+import type { PermissionResponse, PermissionCreate, PermissionUpdate } from '~/types/api'
+import type { DataTableColumn, DataTableAction, DataTableBulkAction } from '~/types/datatable'
 
 definePageMeta({
   middleware: 'auth',
@@ -21,7 +21,9 @@ const { apiFetch, useApiFetch } = useApi()
 const toast = useToast()
 
 // State
+const selectedPermissions = ref<PermissionResponse[]>([])
 const isCreateModalOpen = ref(false)
+const isEditModalOpen = ref(false)
 const isViewModalOpen = ref(false)
 const isDeleteModalOpen = ref(false)
 const selectedPermission = ref<PermissionResponse | null>(null)
@@ -79,8 +81,8 @@ const availableActions = computed(() => [
 
 // Get unique resources from existing permissions
 const availableResources = computed(() => {
-  const resources = new Set(permissions.value.map((p) => p.resource))
-  return Array.from(resources).map((r) => ({ label: r, value: r }))
+  const resources = new Set(permissions.value.map(p => p.resource))
+  return Array.from(resources).map(r => ({ label: r, value: r }))
 })
 
 // Define columns
@@ -133,6 +135,14 @@ const rowActions = computed<DataTableAction<PermissionResponse>[]>(() => [
     }
   },
   {
+    id: 'edit',
+    label: t('common.edit'),
+    icon: 'i-lucide-pencil',
+    onClick: (row) => {
+      openEditModal(row)
+    }
+  },
+  {
     id: 'delete',
     label: t('common.delete'),
     icon: 'i-lucide-trash-2',
@@ -144,6 +154,24 @@ const rowActions = computed<DataTableAction<PermissionResponse>[]>(() => [
     confirm: {
       title: t('permissions.deletePermission'),
       description: t('permissions.deleteConfirm')
+    }
+  }
+])
+
+// Define bulk actions
+const bulkActions = computed<DataTableBulkAction<PermissionResponse>[]>(() => [
+  {
+    id: 'bulk-delete',
+    label: t('common.delete'),
+    icon: 'i-lucide-trash-2',
+    color: 'error',
+    minSelection: 1,
+    onClick: async (selected) => {
+      await bulkDeletePermissions(selected)
+    },
+    confirm: {
+      title: t('permissions.deletePermission'),
+      description: t('permissions.bulkDeleteConfirm')
     }
   }
 ])
@@ -173,11 +201,22 @@ const openCreateModal = () => {
   isCreateModalOpen.value = true
 }
 
+const openEditModal = (permission: PermissionResponse) => {
+  selectedPermission.value = permission
+  formState.value = {
+    name: permission.name,
+    description: permission.description || '',
+    resource: permission.resource,
+    action: permission.action
+  }
+  isEditModalOpen.value = true
+}
+
 const handleCreate = async () => {
   if (
-    !formState.value.name.trim() ||
-    !formState.value.resource.trim() ||
-    !formState.value.action.trim()
+    !formState.value.name.trim()
+    || !formState.value.resource.trim()
+    || !formState.value.action.trim()
   ) {
     return
   }
@@ -258,6 +297,86 @@ const handleDelete = async () => {
     })
   } finally {
     isSubmitting.value = false
+  }
+}
+
+const handleUpdate = async () => {
+  if (!selectedPermission.value || !formState.value.name.trim()) {
+    return
+  }
+
+  isSubmitting.value = true
+  try {
+    const payload: PermissionUpdate = {
+      name: formState.value.name.trim(),
+      description: formState.value.description.trim() || undefined,
+      resource: formState.value.resource.trim().toLowerCase(),
+      action: formState.value.action.trim().toLowerCase()
+    }
+
+    await apiFetch(`/admin/permissions/${selectedPermission.value.id}`, {
+      method: 'PATCH',
+      body: payload
+    })
+
+    logger.info('Permission updated successfully', { permissionId: selectedPermission.value.id })
+
+    toast.add({
+      title: t('permissions.updateSuccess'),
+      color: 'success'
+    })
+
+    isEditModalOpen.value = false
+    resetForm()
+    refreshPermissions()
+  } catch (error) {
+    logger.error('Failed to update permission', error as Error)
+    toast.add({
+      title: t('errors.generic'),
+      description: (error as any).data?.detail || t('errors.generic'),
+      color: 'error'
+    })
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+const handleEditFromView = () => {
+  if (selectedPermission.value) {
+    isViewModalOpen.value = false
+    openEditModal(selectedPermission.value)
+  }
+}
+
+const bulkDeletePermissions = async (permissions: PermissionResponse[]) => {
+  try {
+    logger.info('Bulk deleting permissions', { count: permissions.length })
+
+    await Promise.all(
+      permissions.map(perm =>
+        apiFetch(`/admin/permissions/${perm.id}`, {
+          method: 'DELETE'
+        })
+      )
+    )
+
+    logger.info('Permissions deleted successfully', { count: permissions.length })
+
+    toast.add({
+      title: t('permissions.bulkDeleteSuccess', { count: permissions.length }),
+      color: 'success'
+    })
+
+    selectedPermissions.value = []
+    refreshPermissions()
+  } catch (error) {
+    logger.error('Failed to delete permissions', error as Error)
+
+    toast.add({
+      title: t('errors.generic'),
+      description: (error as any).data?.detail || t('errors.generic'),
+      color: 'error'
+    })
   }
 }
 
@@ -381,10 +500,13 @@ const getActionIcon = (action: string) => {
     <!-- Table View -->
     <DataTable
       v-else
+      v-model:selected="selectedPermissions"
       :data="permissions"
       :columns="columns"
       :loading="pending"
-      :row-actions="rowActions"
+      :actions="rowActions"
+      :bulk-actions="bulkActions"
+      selectable
       searchable
       :search-placeholder="t('permissions.searchPermissions')"
       filterable
@@ -490,7 +612,9 @@ const getActionIcon = (action: string) => {
 
             <!-- Preview -->
             <div v-if="formState.name" class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-              <p class="text-xs font-medium text-gray-500 mb-2">Preview</p>
+              <p class="text-xs font-medium text-gray-500 mb-2">
+                Preview
+              </p>
               <div class="flex items-center gap-2">
                 <code
                   class="text-sm bg-white dark:bg-gray-900 px-2 py-1 rounded border border-gray-200 dark:border-gray-700"
@@ -523,6 +647,108 @@ const getActionIcon = (action: string) => {
                 @click="handleCreate"
               >
                 {{ t('common.create') }}
+              </UButton>
+            </div>
+          </template>
+        </UCard>
+      </template>
+    </UModal>
+
+    <!-- Edit Permission Modal -->
+    <UModal v-model:open="isEditModalOpen">
+      <template #content>
+        <UCard>
+          <template #header>
+            <div class="flex items-center gap-3">
+              <div class="p-2 bg-warning-100 dark:bg-warning-900/30 rounded-lg">
+                <UIcon name="i-lucide-key-round" class="w-5 h-5 text-warning" />
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold">
+                  {{ t('permissions.editPermission') }}
+                </h3>
+                <code class="text-sm text-gray-500">{{ selectedPermission?.name }}</code>
+              </div>
+            </div>
+          </template>
+
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <UFormField :label="t('permissions.resource')" required>
+                <UInput
+                  v-model="formState.resource"
+                  :placeholder="t('permissions.resourcePlaceholder')"
+                  icon="i-lucide-folder"
+                  list="edit-resource-suggestions"
+                />
+                <datalist id="edit-resource-suggestions">
+                  <option v-for="res in availableResources" :key="res.value" :value="res.value" />
+                </datalist>
+              </UFormField>
+
+              <UFormField :label="t('permissions.action')" required>
+                <USelect
+                  v-model="formState.action"
+                  :items="availableActions"
+                  :placeholder="t('permissions.actionPlaceholder')"
+                  value-key="value"
+                />
+              </UFormField>
+            </div>
+
+            <UFormField :label="t('permissions.name')" required>
+              <UInput
+                v-model="formState.name"
+                :placeholder="t('permissions.namePlaceholder')"
+                icon="i-lucide-key"
+              />
+            </UFormField>
+
+            <UFormField :label="t('permissions.description')">
+              <UTextarea
+                v-model="formState.description"
+                :placeholder="t('permissions.descriptionPlaceholder')"
+                :rows="2"
+              />
+            </UFormField>
+
+            <!-- Preview -->
+            <div v-if="formState.name" class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+              <p class="text-xs font-medium text-gray-500 mb-2">
+                Preview
+              </p>
+              <div class="flex items-center gap-2">
+                <code
+                  class="text-sm bg-white dark:bg-gray-900 px-2 py-1 rounded border border-gray-200 dark:border-gray-700"
+                >
+                  {{ formState.name }}
+                </code>
+                <UBadge
+                  v-if="formState.action"
+                  :color="getActionColor(formState.action)"
+                  variant="soft"
+                  size="xs"
+                >
+                  {{ formState.action }}
+                </UBadge>
+              </div>
+            </div>
+          </div>
+
+          <template #footer>
+            <div class="flex justify-end gap-3">
+              <UButton variant="ghost" @click="isEditModalOpen = false">
+                {{ t('common.cancel') }}
+              </UButton>
+              <UButton
+                color="primary"
+                :loading="isSubmitting"
+                :disabled="
+                  !formState.name.trim() || !formState.resource.trim() || !formState.action.trim()
+                "
+                @click="handleUpdate"
+              >
+                {{ t('common.save') }}
               </UButton>
             </div>
           </template>
@@ -604,9 +830,14 @@ const getActionIcon = (action: string) => {
               >
                 {{ t('common.delete') }}
               </UButton>
-              <UButton variant="ghost" @click="isViewModalOpen = false">
-                {{ t('common.close') }}
-              </UButton>
+              <div class="flex gap-3">
+                <UButton variant="ghost" @click="isViewModalOpen = false">
+                  {{ t('common.close') }}
+                </UButton>
+                <UButton color="primary" icon="i-lucide-pencil" @click="handleEditFromView">
+                  {{ t('common.edit') }}
+                </UButton>
+              </div>
             </div>
           </template>
         </UCard>

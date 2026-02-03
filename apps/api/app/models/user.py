@@ -135,6 +135,12 @@ class User(Base):
         back_populates="users",
         lazy="selectin",  # Eager load roles
     )
+    profile: Mapped["UserProfile | None"] = relationship(
+        "UserProfile",
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
 
     def has_role(self, role_name: str) -> bool:
         """Check if user has a specific role."""

@@ -20,7 +20,7 @@ export interface DataTableColumn<T = any> {
   // Filter type for advanced filtering
   filterType?: 'text' | 'select' | 'date' | 'daterange' | 'number' | 'boolean'
   // Options for select filter type
-  filterOptions?: { label: string; value: any }[]
+  filterOptions?: { label: string, value: any }[]
   // Export formatter
   exportFormatter?: (value: any, row: T) => string
 }
@@ -35,20 +35,20 @@ export interface SortState {
 }
 
 // Filter operator
-export type FilterOperator =
-  | 'equals'
-  | 'contains'
-  | 'startsWith'
-  | 'endsWith'
-  | 'gt'
-  | 'gte'
-  | 'lt'
-  | 'lte'
-  | 'between'
-  | 'in'
-  | 'notIn'
-  | 'isEmpty'
-  | 'isNotEmpty'
+export type FilterOperator
+  = | 'equals'
+    | 'contains'
+    | 'startsWith'
+    | 'endsWith'
+    | 'gt'
+    | 'gte'
+    | 'lt'
+    | 'lte'
+    | 'between'
+    | 'in'
+    | 'notIn'
+    | 'isEmpty'
+    | 'isNotEmpty'
 
 // Filter condition
 export interface FilterCondition {
@@ -140,7 +140,7 @@ export interface ImportResult {
   success: boolean
   totalRows: number
   importedRows: number
-  errors: { row: number; message: string }[]
+  errors: { row: number, message: string }[]
   data: Record<string, any>[]
 }
 

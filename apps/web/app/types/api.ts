@@ -123,6 +123,77 @@ export interface PermissionCreate {
   description?: string
 }
 
+export interface PermissionUpdate {
+  name?: string
+  description?: string
+  resource?: string
+  action?: string
+}
+
+// ============================================================================
+// User Profile Types
+// ============================================================================
+
+export interface UserProfile {
+  id: number
+  user_id: number
+  avatar_url: string | null
+  bio: string | null
+  phone: string | null
+  address: string | null
+  city: string | null
+  country: string | null
+  postal_code: string | null
+  job_title: string | null
+  company: string | null
+  website: string | null
+  facebook_url: string | null
+  linkedin_url: string | null
+  twitter_url: string | null
+  github_url: string | null
+  instagram_url: string | null
+  created_at: string
+  updated_at: string
+  attachments?: UserAttachment[]
+}
+
+export interface UserProfileUpdate {
+  bio?: string
+  phone?: string
+  address?: string
+  city?: string
+  country?: string
+  postal_code?: string
+  job_title?: string
+  company?: string
+  website?: string
+  avatar_url?: string
+  facebook_url?: string
+  linkedin_url?: string
+  twitter_url?: string
+  github_url?: string
+  instagram_url?: string
+}
+
+export interface UserAttachment {
+  id: number
+  profile_id: number
+  filename: string
+  file_path: string
+  file_type: string
+  file_size: number
+  category: string
+  description: string | null
+  is_public: boolean
+  uploaded_at: string
+}
+
+export interface UserAttachmentUpdate {
+  category?: string
+  description?: string
+  is_public?: boolean
+}
+
 // API Error Response
 export interface ApiError {
   detail: string

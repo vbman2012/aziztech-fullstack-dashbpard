@@ -124,14 +124,14 @@ const isValidUsername = computed(() => {
 // Form validation
 const isFormValid = computed(() => {
   return (
-    form.email &&
-    isValidEmail.value &&
-    form.username &&
-    isValidUsername.value &&
-    form.password &&
-    form.password === confirmPassword.value &&
-    form.password.length >= 8 &&
-    acceptTerms.value
+    form.email
+    && isValidEmail.value
+    && form.username
+    && isValidUsername.value
+    && form.password
+    && form.password === confirmPassword.value
+    && form.password.length >= 8
+    && acceptTerms.value
   )
 })
 
@@ -605,7 +605,9 @@ watch(
 
           <!-- Heading -->
           <div class="space-y-4">
-            <h2 class="text-4xl font-bold leading-tight">Start Your PDF Journey</h2>
+            <h2 class="text-4xl font-bold leading-tight">
+              Start Your PDF Journey
+            </h2>
             <p class="text-lg text-primary-100 leading-relaxed">
               Join thousands of users who trust Management System for their document management
               needs. Create, edit, and manage PDFs effortlessly.
@@ -621,8 +623,12 @@ watch(
                 <UIcon name="i-lucide-shield-check" class="w-5 h-5" />
               </div>
               <div>
-                <p class="font-semibold">Secure & Private</p>
-                <p class="text-sm text-primary-100">Your documents are encrypted end-to-end</p>
+                <p class="font-semibold">
+                  Secure & Private
+                </p>
+                <p class="text-sm text-primary-100">
+                  Your documents are encrypted end-to-end
+                </p>
               </div>
             </div>
             <div class="flex items-center gap-3 text-left">
@@ -632,8 +638,12 @@ watch(
                 <UIcon name="i-lucide-zap" class="w-5 h-5" />
               </div>
               <div>
-                <p class="font-semibold">Lightning Fast</p>
-                <p class="text-sm text-primary-100">Process documents in seconds</p>
+                <p class="font-semibold">
+                  Lightning Fast
+                </p>
+                <p class="text-sm text-primary-100">
+                  Process documents in seconds
+                </p>
               </div>
             </div>
             <div class="flex items-center gap-3 text-left">
@@ -643,8 +653,12 @@ watch(
                 <UIcon name="i-lucide-globe" class="w-5 h-5" />
               </div>
               <div>
-                <p class="font-semibold">Access Anywhere</p>
-                <p class="text-sm text-primary-100">Work from any device, anytime</p>
+                <p class="font-semibold">
+                  Access Anywhere
+                </p>
+                <p class="text-sm text-primary-100">
+                  Work from any device, anytime
+                </p>
               </div>
             </div>
           </div>

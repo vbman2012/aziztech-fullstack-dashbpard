@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { useI18n, useApi, useToast, useSeoMeta, definePageMeta } from '#imports'
 import { logger } from '~/utils/logger'
 import type { RoleResponse, PermissionResponse, RoleCreate, RoleUpdate } from '~/types/api'
-import type { DataTableColumn, DataTableAction } from '~/types/datatable'
+import type { DataTableColumn, DataTableAction, DataTableBulkAction } from '~/types/datatable'
 
 definePageMeta({
   middleware: 'auth',
@@ -21,6 +21,7 @@ const { apiFetch, useApiFetch } = useApi()
 const toast = useToast()
 
 // State
+const selectedRoles = ref<RoleResponse[]>([])
 const isCreateModalOpen = ref(false)
 const isEditModalOpen = ref(false)
 const isDeleteModalOpen = ref(false)
@@ -143,6 +144,24 @@ const rowActions = computed<DataTableAction<RoleResponse>[]>(() => [
   }
 ])
 
+// Define bulk actions
+const bulkActions = computed<DataTableBulkAction<RoleResponse>[]>(() => [
+  {
+    id: 'bulk-delete',
+    label: t('common.delete'),
+    icon: 'i-lucide-trash-2',
+    color: 'error',
+    minSelection: 1,
+    onClick: async (selected) => {
+      await bulkDeleteRoles(selected)
+    },
+    confirm: {
+      title: t('roles.deleteRole'),
+      description: t('roles.bulkDeleteConfirm')
+    }
+  }
+])
+
 // Form handlers
 const resetForm = () => {
   formState.value = {
@@ -164,13 +183,13 @@ const openEditModal = (role: RoleResponse) => {
     name: role.name,
     description: role.description || '',
     is_default: role.is_default,
-    permission_ids: role.permissions?.map((p) => p.id) || []
+    permission_ids: role.permissions?.map(p => p.id) || []
   }
   isEditModalOpen.value = true
 }
 
 const handleCreate = async () => {
-  if (!formState.value.name.trim()) return
+  if (!formState.value.name.trim()) { return }
 
   isSubmitting.value = true
   try {
@@ -209,7 +228,7 @@ const handleCreate = async () => {
 }
 
 const handleUpdate = async () => {
-  if (!selectedRole.value || !formState.value.name.trim()) return
+  if (!selectedRole.value || !formState.value.name.trim()) { return }
 
   isSubmitting.value = true
   try {
@@ -255,7 +274,7 @@ const handleEditFromView = () => {
 }
 
 const handleDelete = async () => {
-  if (!selectedRole.value) return
+  if (!selectedRole.value) { return }
 
   // Prevent deleting default role
   if (selectedRole.value.is_default) {
@@ -306,14 +325,14 @@ const togglePermission = (permissionId: number) => {
 
 const toggleResourcePermissions = (resource: string) => {
   const resourcePermissions = groupedPermissions.value[resource] || []
-  const allSelected = resourcePermissions.every((p) =>
+  const allSelected = resourcePermissions.every(p =>
     formState.value.permission_ids.includes(p.id)
   )
 
   if (allSelected) {
     // Remove all permissions from this resource
     formState.value.permission_ids = formState.value.permission_ids.filter(
-      (id) => !resourcePermissions.some((p) => p.id === id)
+      id => !resourcePermissions.some(p => p.id === id)
     )
   } else {
     // Add all permissions from this resource
@@ -327,12 +346,12 @@ const toggleResourcePermissions = (resource: string) => {
 
 const isResourceFullySelected = (resource: string) => {
   const resourcePermissions = groupedPermissions.value[resource] || []
-  return resourcePermissions.every((p) => formState.value.permission_ids.includes(p.id))
+  return resourcePermissions.every(p => formState.value.permission_ids.includes(p.id))
 }
 
 const isResourcePartiallySelected = (resource: string) => {
   const resourcePermissions = groupedPermissions.value[resource] || []
-  const selectedCount = resourcePermissions.filter((p) =>
+  const selectedCount = resourcePermissions.filter(p =>
     formState.value.permission_ids.includes(p.id)
   ).length
   return selectedCount > 0 && selectedCount < resourcePermissions.length
@@ -359,6 +378,54 @@ const groupPermissionsByResource = (perms: PermissionResponse[]) => {
   })
   return groups
 }
+
+const bulkDeleteRoles = async (roles: RoleResponse[]) => {
+  // Filter out default roles that cannot be deleted
+  const deletableRoles = roles.filter(role => !role.is_default)
+  const skippedCount = roles.length - deletableRoles.length
+
+  if (skippedCount > 0) {
+    toast.add({
+      title: t('roles.cannotDeleteDefault'),
+      description: t('roles.skippedDefaultRoles', { count: skippedCount }),
+      color: 'warning'
+    })
+  }
+
+  if (deletableRoles.length === 0) {
+    return
+  }
+
+  try {
+    logger.info('Bulk deleting roles', { count: deletableRoles.length })
+
+    await Promise.all(
+      deletableRoles.map(role =>
+        apiFetch(`/admin/roles/${role.id}`, {
+          method: 'DELETE'
+        })
+      )
+    )
+
+    logger.info('Roles deleted successfully', { count: deletableRoles.length })
+
+    toast.add({
+      title: t('roles.bulkDeleteSuccess', { count: deletableRoles.length }),
+      color: 'success'
+    })
+
+    selectedRoles.value = []
+    refreshRoles()
+  } catch (error) {
+    logger.error('Failed to delete roles', error as Error)
+
+    toast.add({
+      title: t('errors.generic'),
+      description: (error as any).data?.detail || t('errors.generic'),
+      color: 'error'
+    })
+  }
+}
 </script>
 
 <template>
@@ -380,10 +447,13 @@ const groupPermissionsByResource = (perms: PermissionResponse[]) => {
 
     <!-- Roles DataTable -->
     <DataTable
+      v-model:selected="selectedRoles"
       :data="roles"
       :columns="columns"
       :loading="pending"
-      :row-actions="rowActions"
+      :actions="rowActions"
+      :bulk-actions="bulkActions"
+      selectable
       searchable
       :search-placeholder="t('roles.searchRoles')"
       filterable
@@ -394,7 +464,12 @@ const groupPermissionsByResource = (perms: PermissionResponse[]) => {
       <template #cell-name="{ row }">
         <div class="flex items-center gap-2">
           <span class="font-medium">{{ row.name }}</span>
-          <UBadge v-if="row.is_default" color="primary" variant="soft" size="xs">
+          <UBadge
+            v-if="row.is_default"
+            color="primary"
+            variant="soft"
+            size="xs"
+          >
             {{ t('roles.isDefault') }}
           </UBadge>
         </div>
@@ -429,7 +504,12 @@ const groupPermissionsByResource = (perms: PermissionResponse[]) => {
             >
               {{ perm.name }}
             </UBadge>
-            <UBadge v-if="row.permissions.length > 3" color="neutral" variant="soft" size="xs">
+            <UBadge
+              v-if="row.permissions.length > 3"
+              color="neutral"
+              variant="soft"
+              size="xs"
+            >
               +{{ row.permissions.length - 3 }}
             </UBadge>
           </template>
@@ -450,8 +530,12 @@ const groupPermissionsByResource = (perms: PermissionResponse[]) => {
                 <UIcon name="i-lucide-shield-plus" class="w-5 h-5 text-primary" />
               </div>
               <div>
-                <h3 class="text-lg font-semibold">{{ t('roles.createRole') }}</h3>
-                <p class="text-sm text-gray-500">{{ t('roles.createRoleDescription') }}</p>
+                <h3 class="text-lg font-semibold">
+                  {{ t('roles.createRole') }}
+                </h3>
+                <p class="text-sm text-gray-500">
+                  {{ t('roles.createRoleDescription') }}
+                </p>
               </div>
             </div>
           </template>
@@ -501,7 +585,12 @@ const groupPermissionsByResource = (perms: PermissionResponse[]) => {
                     />
                     <UIcon name="i-lucide-folder" class="w-4 h-4 text-gray-500" />
                     <span class="font-medium capitalize">{{ resource }}</span>
-                    <UBadge color="neutral" variant="soft" size="xs" class="ms-auto">
+                    <UBadge
+                      color="neutral"
+                      variant="soft"
+                      size="xs"
+                      class="ms-auto"
+                    >
                       {{ perms.length }}
                     </UBadge>
                   </div>
@@ -560,8 +649,12 @@ const groupPermissionsByResource = (perms: PermissionResponse[]) => {
                 <UIcon name="i-lucide-shield" class="w-5 h-5 text-warning" />
               </div>
               <div>
-                <h3 class="text-lg font-semibold">{{ t('roles.editRole') }}</h3>
-                <p class="text-sm text-gray-500">{{ selectedRole?.name }}</p>
+                <h3 class="text-lg font-semibold">
+                  {{ t('roles.editRole') }}
+                </h3>
+                <p class="text-sm text-gray-500">
+                  {{ selectedRole?.name }}
+                </p>
               </div>
             </div>
           </template>
@@ -611,7 +704,12 @@ const groupPermissionsByResource = (perms: PermissionResponse[]) => {
                     />
                     <UIcon name="i-lucide-folder" class="w-4 h-4 text-gray-500" />
                     <span class="font-medium capitalize">{{ resource }}</span>
-                    <UBadge color="neutral" variant="soft" size="xs" class="ms-auto">
+                    <UBadge
+                      color="neutral"
+                      variant="soft"
+                      size="xs"
+                      class="ms-auto"
+                    >
                       {{ perms.length }}
                     </UBadge>
                   </div>
@@ -671,26 +769,44 @@ const groupPermissionsByResource = (perms: PermissionResponse[]) => {
               </div>
               <div>
                 <div class="flex items-center gap-2">
-                  <h3 class="text-lg font-semibold">{{ selectedRole.name }}</h3>
-                  <UBadge v-if="selectedRole.is_default" color="primary" variant="soft" size="xs">
+                  <h3 class="text-lg font-semibold">
+                    {{ selectedRole.name }}
+                  </h3>
+                  <UBadge
+                    v-if="selectedRole.is_default"
+                    color="primary"
+                    variant="soft"
+                    size="xs"
+                  >
                     {{ t('roles.isDefault') }}
                   </UBadge>
                 </div>
-                <p class="text-sm text-gray-500">{{ t('roles.roleDetails') }}</p>
+                <p class="text-sm text-gray-500">
+                  {{ t('roles.roleDetails') }}
+                </p>
               </div>
             </div>
           </template>
 
           <div class="space-y-4">
             <div v-if="selectedRole.description">
-              <h4 class="text-sm font-medium text-gray-500 mb-1">{{ t('roles.description') }}</h4>
-              <p class="text-gray-900 dark:text-white">{{ selectedRole.description }}</p>
+              <h4 class="text-sm font-medium text-gray-500 mb-1">
+                {{ t('roles.description') }}
+              </h4>
+              <p class="text-gray-900 dark:text-white">
+                {{ selectedRole.description }}
+              </p>
             </div>
 
             <div>
               <h4 class="text-sm font-medium text-gray-500 mb-2">
                 {{ t('roles.permissions') }}
-                <UBadge color="neutral" variant="soft" size="xs" class="ms-2">
+                <UBadge
+                  color="neutral"
+                  variant="soft"
+                  size="xs"
+                  class="ms-2"
+                >
                   {{ selectedRole.permissions?.length || 0 }}
                 </UBadge>
               </h4>
@@ -720,7 +836,9 @@ const groupPermissionsByResource = (perms: PermissionResponse[]) => {
                   </div>
                 </div>
               </div>
-              <p v-else class="text-gray-400">{{ t('roles.noPermissions') }}</p>
+              <p v-else class="text-gray-400">
+                {{ t('roles.noPermissions') }}
+              </p>
             </div>
           </div>
 
@@ -748,8 +866,12 @@ const groupPermissionsByResource = (perms: PermissionResponse[]) => {
                 <UIcon name="i-lucide-alert-triangle" class="w-5 h-5 text-error" />
               </div>
               <div>
-                <h3 class="text-lg font-semibold">{{ t('roles.deleteRole') }}</h3>
-                <p class="text-sm text-gray-500">{{ selectedRole?.name }}</p>
+                <h3 class="text-lg font-semibold">
+                  {{ t('roles.deleteRole') }}
+                </h3>
+                <p class="text-sm text-gray-500">
+                  {{ selectedRole?.name }}
+                </p>
               </div>
             </div>
           </template>

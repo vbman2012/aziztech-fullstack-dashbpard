@@ -80,7 +80,7 @@ export const fullNameSchema = z
 /**
  * Generic string schema with min/max
  */
-export const stringSchema = (options?: { min?: number; max?: number; required?: boolean }) => {
+export const stringSchema = (options?: { min?: number, max?: number, required?: boolean }) => {
   let schema = z.string()
 
   if (options?.required !== false) {
@@ -104,7 +104,7 @@ export const stringSchema = (options?: { min?: number; max?: number; required?: 
 export function safeParseForm<T>(
   schema: z.ZodType<T>,
   data: unknown
-): { success: true; data: T } | { success: false; errors: Record<string, string> } {
+): { success: true, data: T } | { success: false, errors: Record<string, string> } {
   const result = schema.safeParse(data)
 
   if (result.success) {

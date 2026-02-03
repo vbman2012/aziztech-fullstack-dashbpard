@@ -129,18 +129,17 @@ export const useApi = () => {
           ;(retryOptions.headers as Headers).set('Authorization', `Bearer ${accessToken.value}`)
 
           // Build full URL for retry
-          const url =
-            typeof request === 'string'
+          const url
+            = typeof request === 'string'
               ? request.startsWith('http')
                 ? request
                 : `${baseURL}${request}`
               : request
 
           return $fetch(url, retryOptions as Parameters<typeof $fetch>[1])
-        } else {
-          // Refresh failed, redirect to login
-          navigateTo('/login')
         }
+        // Refresh failed, redirect to login
+        navigateTo('/login')
       }
     },
     async onRequestError({ request, error, options }) {

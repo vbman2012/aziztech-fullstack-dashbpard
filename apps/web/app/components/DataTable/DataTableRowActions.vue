@@ -15,7 +15,7 @@ const menuItems = computed(() => [
     label: action.label,
     icon: action.icon,
     disabled: action.disabled ? action.disabled(props.row) : false,
-    click: () => emit('action', action, props.row)
+    onSelect: () => emit('action', action, props.row)
   }))
 ])
 </script>

@@ -29,7 +29,7 @@ const availableLocales: LocaleItem[] = [
 ]
 
 const currentLocale = computed((): LocaleItem => {
-  const current = availableLocales.find((l) => l.code === locale.value)
+  const current = availableLocales.find(l => l.code === locale.value)
   return current ?? availableLocales[0]!
 })
 
@@ -38,7 +38,7 @@ const switchLanguage = async (newLocale: SupportedLocale) => {
     return
   }
 
-  const selectedLocale = availableLocales.find((l) => l.code === newLocale)
+  const selectedLocale = availableLocales.find(l => l.code === newLocale)
   if (!selectedLocale) {
     return
   }
@@ -71,7 +71,7 @@ onMounted(() => {
 watch(
   locale,
   (newLocale) => {
-    const selectedLocale = availableLocales.find((l) => l.code === newLocale)
+    const selectedLocale = availableLocales.find(l => l.code === newLocale)
     if (selectedLocale) {
       updateDirection(selectedLocale.dir, newLocale as string)
     }

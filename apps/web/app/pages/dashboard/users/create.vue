@@ -181,7 +181,12 @@ const handleCancel = () => {
           >
             {{ $t('common.cancel') }}
           </UButton>
-          <UButton type="submit" icon="i-lucide-user-plus" size="lg" :loading="creating">
+          <UButton
+            type="submit"
+            icon="i-lucide-user-plus"
+            size="lg"
+            :loading="creating"
+          >
             {{ $t('common.create') }}
           </UButton>
         </div>

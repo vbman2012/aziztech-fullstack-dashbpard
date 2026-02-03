@@ -92,6 +92,7 @@
   "users": {
     "title": "المستخدمون",
     "list": "قائمة المستخدمين",
+    "admin": "مدير",
     "createUser": "إنشاء مستخدم",
     "createUserDescription": "إنشاء حساب مستخدم جديد",
     "editUser": "تعديل المستخدم",
@@ -152,6 +153,9 @@
     "roleNamePlaceholder": "أدخل اسم الدور",
     "roleDescriptionPlaceholder": "أدخل وصف الدور",
     "cannotDeleteDefault": "لا يمكن حذف الدور الافتراضي",
+    "skippedDefaultRoles": "تم تخطي {count} دور/أدوار افتراضية",
+    "bulkDeleteConfirm": "هل أنت متأكد من حذف الأدوار المحددة؟ سيفقد المستخدمون الذين لديهم هذه الأدوار الصلاحيات المرتبطة بها.",
+    "bulkDeleteSuccess": "تم حذف {count} دور/أدوار بنجاح",
     "assignToUsers": "تعيين للمستخدمين",
     "viewUsers": "عرض المستخدمين بهذا الدور"
   },
@@ -197,12 +201,139 @@
       "settings": "الإعدادات"
     },
     "groupByResource": "تجميع حسب المورد",
-    "ungrouped": "بدون تجميع"
+    "ungrouped": "بدون تجميع",
+    "bulkDeleteConfirm": "هل أنت متأكد من حذف الصلاحيات المحددة؟ سيتم إزالتها من جميع الأدوار.",
+    "bulkDeleteSuccess": "تم حذف {count} صلاحية/صلاحيات بنجاح",
+    "permissionCount": "{count} صلاحيات"
   },
   "settings": {
     "title": "الإعدادات",
-    "comingSoon": "قريباً",
-    "description": "واجهة الإعدادات قيد التطوير."
+    "subtitle": "تهيئة إعدادات التطبيق",
+    "description": "إدارة إعدادات حسابك وتفضيلاتك",
+    "noChanges": "لا توجد تغييرات للحفظ",
+    "profileUpdateSuccess": "تم تحديث الملف الشخصي بنجاح",
+    "themeChanged": "تم تحديث المظهر",
+    "notificationsUpdateSuccess": "تم حفظ إعدادات الإشعارات",
+    "passwordChangeSuccess": "تم تغيير كلمة المرور بنجاح",
+    "passwordChangeFailed": "فشل تغيير كلمة المرور",
+    "tabs": {
+      "profile": "الملف الشخصي",
+      "social": "الروابط الاجتماعية",
+      "files": "الملفات",
+      "appearance": "المظهر",
+      "notifications": "الإشعارات",
+      "security": "الأمان"
+    },
+    "avatar": {
+      "invalidType": "يرجى رفع ملف صورة",
+      "tooLarge": "يجب أن يكون حجم الصورة أقل من 5 ميجابايت",
+      "uploadSuccess": "تم رفع الصورة الشخصية بنجاح",
+      "uploadFailed": "فشل رفع الصورة الشخصية",
+      "deleteSuccess": "تم حذف الصورة الشخصية بنجاح"
+    },
+    "socialUpdateSuccess": "تم تحديث الروابط الاجتماعية بنجاح",
+    "profile": {
+      "title": "إعدادات الملف الشخصي",
+      "description": "تحديث معلوماتك الشخصية والمهنية",
+      "basicInfo": "المعلومات الأساسية",
+      "professional": "المعلومات المهنية",
+      "addressSection": "العنوان",
+      "fullName": "الاسم الكامل",
+      "fullNamePlaceholder": "أدخل اسمك الكامل",
+      "email": "البريد الإلكتروني",
+      "emailPlaceholder": "أدخل بريدك الإلكتروني",
+      "username": "اسم المستخدم",
+      "usernamePlaceholder": "أدخل اسم المستخدم",
+      "phone": "رقم الهاتف",
+      "phonePlaceholder": "+966 5X XXX XXXX",
+      "website": "الموقع الإلكتروني",
+      "websitePlaceholder": "https://yourwebsite.com",
+      "bio": "نبذة",
+      "bioPlaceholder": "أخبرنا عن نفسك...",
+      "jobTitle": "المسمى الوظيفي",
+      "jobTitlePlaceholder": "مثال: مهندس برمجيات",
+      "company": "الشركة",
+      "companyPlaceholder": "مثال: شركة أكمي",
+      "address": "عنوان الشارع",
+      "addressPlaceholder": "123 شارع الرئيسي",
+      "city": "المدينة",
+      "cityPlaceholder": "الرياض",
+      "country": "الدولة",
+      "countryPlaceholder": "المملكة العربية السعودية",
+      "postalCode": "الرمز البريدي",
+      "postalCodePlaceholder": "12345"
+    },
+    "social": {
+      "title": "الروابط الاجتماعية",
+      "description": "ربط حساباتك على وسائل التواصل الاجتماعي"
+    },
+    "files": {
+      "title": "المرفقات",
+      "description": "إدارة المستندات والسير الذاتية والملفات الأخرى",
+      "upload": "رفع ملف",
+      "uploadSuccess": "تم رفع الملف بنجاح",
+      "uploadFailed": "فشل رفع الملف",
+      "deleteSuccess": "تم حذف الملف بنجاح",
+      "tooLarge": "يجب أن يكون حجم الملف أقل من 10 ميجابايت",
+      "noFiles": "لم يتم رفع أي ملفات بعد",
+      "uploadFirst": "ارفع ملفك الأول",
+      "category": "الفئة",
+      "descriptionLabel": "الوصف",
+      "descriptionPlaceholder": "وصف اختياري...",
+      "categories": {
+        "resume": "السيرة الذاتية",
+        "certificate": "شهادة",
+        "document": "مستند",
+        "image": "صورة",
+        "other": "أخرى"
+      }
+    },
+    "appearance": {
+      "title": "إعدادات المظهر",
+      "description": "تخصيص مظهر التطبيق",
+      "theme": "المظهر"
+    },
+    "theme": {
+      "light": "فاتح",
+      "dark": "داكن",
+      "system": "النظام"
+    },
+    "notifications": {
+      "title": "إعدادات الإشعارات",
+      "description": "التحكم في كيفية تلقي الإشعارات",
+      "email": "إشعارات البريد الإلكتروني",
+      "push": "الإشعارات الفورية",
+      "emailNotifications": "إشعارات البريد الإلكتروني",
+      "emailNotificationsDesc": "تلقي الإشعارات عبر البريد الإلكتروني",
+      "pushNotifications": "الإشعارات الفورية",
+      "pushNotificationsDesc": "تلقي إشعارات فورية في متصفحك",
+      "securityAlerts": "تنبيهات الأمان",
+      "securityAlertsDesc": "الحصول على إشعارات حول أحداث الأمان",
+      "weeklyDigest": "الملخص الأسبوعي",
+      "weeklyDigestDesc": "تلقي ملخص أسبوعي لنشاطك",
+      "marketingEmails": "رسائل التسويق",
+      "marketingEmailsDesc": "تلقي رسائل ترويجية وعروض",
+      "newFeatures": "الميزات الجديدة",
+      "newFeaturesDesc": "الحصول على إشعارات حول الميزات والتحديثات الجديدة"
+    },
+    "security": {
+      "changePassword": "تغيير كلمة المرور",
+      "changePasswordDesc": "تحديث كلمة مرور حسابك",
+      "currentPassword": "كلمة المرور الحالية",
+      "currentPasswordPlaceholder": "أدخل كلمة المرور الحالية",
+      "newPassword": "كلمة المرور الجديدة",
+      "newPasswordPlaceholder": "أدخل كلمة مرور جديدة",
+      "confirmPassword": "تأكيد كلمة المرور",
+      "confirmPasswordPlaceholder": "أكد كلمة المرور الجديدة",
+      "passwordRequirements": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل",
+      "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين",
+      "updatePassword": "تحديث كلمة المرور",
+      "accountInfo": "معلومات الحساب",
+      "accountInfoDesc": "عرض تفاصيل حسابك",
+      "accountCreated": "تاريخ إنشاء الحساب",
+      "lastUpdated": "آخر تحديث",
+      "accountStatus": "حالة الحساب"
+    }
   },
   "errors": {
     "generic": "حدث خطأ. يرجى المحاولة مرة أخرى.",

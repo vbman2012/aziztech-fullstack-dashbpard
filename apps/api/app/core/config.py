@@ -33,6 +33,10 @@ class Settings(BaseSettings):
         default="sqlite:///./pdf_services.db", description="Database connection URL"
     )
 
+    # File uploads
+    UPLOAD_DIR: str = Field(default="uploads", description="Directory for file uploads")
+    MAX_UPLOAD_SIZE: int = Field(default=10 * 1024 * 1024, description="Max upload size in bytes")
+
     # Superuser (for initial setup)
     FIRST_SUPERUSER_EMAIL: str = Field(
         default="admin@pdfservices.com", description="Initial superuser email"

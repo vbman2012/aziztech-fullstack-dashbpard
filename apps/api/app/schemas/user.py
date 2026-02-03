@@ -184,6 +184,13 @@ class LogoutRequest(BaseModel):
     refresh_token: str | None = Field(None, description="Refresh token to blacklist")
 
 
+class PasswordChangeRequest(BaseModel):
+    """Password change request schema."""
+
+    current_password: str = Field(..., description="Current password")
+    new_password: str = Field(..., min_length=8, max_length=100, description="New password (min 8 characters)")
+
+
 # ============================================================================
 # Pagination and Filters
 # ============================================================================

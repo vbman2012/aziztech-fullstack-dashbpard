@@ -237,7 +237,9 @@ const formatDate = (date: string) => {
               </label>
               <div class="flex items-center gap-2">
                 <UIcon name="i-lucide-mail" class="w-5 h-5 text-gray-400" />
-                <p class="text-base text-gray-900 dark:text-white">{{ userData.email }}</p>
+                <p class="text-base text-gray-900 dark:text-white">
+                  {{ userData.email }}
+                </p>
               </div>
             </div>
 
@@ -248,7 +250,9 @@ const formatDate = (date: string) => {
               </label>
               <div class="flex items-center gap-2">
                 <UIcon name="i-lucide-user" class="w-5 h-5 text-gray-400" />
-                <p class="text-base text-gray-900 dark:text-white">{{ userData.username }}</p>
+                <p class="text-base text-gray-900 dark:text-white">
+                  {{ userData.username }}
+                </p>
               </div>
             </div>
 
@@ -393,7 +397,12 @@ const formatDate = (date: string) => {
             >
               {{ $t('common.cancel') }}
             </UButton>
-            <UButton type="submit" icon="i-lucide-save" size="lg" :loading="editing">
+            <UButton
+              type="submit"
+              icon="i-lucide-save"
+              size="lg"
+              :loading="editing"
+            >
               {{ $t('common.save') }}
             </UButton>
           </div>

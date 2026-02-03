@@ -22,16 +22,16 @@ const filteredLogs = computed(() => {
   if (!selectedLevel.value) {
     return logs.value
   }
-  return logs.value.filter((log) => log.level === selectedLevel.value)
+  return logs.value.filter(log => log.level === selectedLevel.value)
 })
 
 const errorCount = computed(
   () =>
-    logs.value.filter((log) => log.level === LogLevel.ERROR || log.level === LogLevel.FATAL).length
+    logs.value.filter(log => log.level === LogLevel.ERROR || log.level === LogLevel.FATAL).length
 )
-const warnCount = computed(() => logs.value.filter((log) => log.level === LogLevel.WARN).length)
-const infoCount = computed(() => logs.value.filter((log) => log.level === LogLevel.INFO).length)
-const debugCount = computed(() => logs.value.filter((log) => log.level === LogLevel.DEBUG).length)
+const warnCount = computed(() => logs.value.filter(log => log.level === LogLevel.WARN).length)
+const infoCount = computed(() => logs.value.filter(log => log.level === LogLevel.INFO).length)
+const debugCount = computed(() => logs.value.filter(log => log.level === LogLevel.DEBUG).length)
 
 const refreshLogs = () => {
   logs.value = logger.getStoredLogs()
@@ -99,11 +99,21 @@ onMounted(() => {
                 {{ $t('common.refresh') }}
               </UButton>
 
-              <UButton icon="i-lucide-trash-2" color="error" variant="ghost" @click="clearAllLogs">
+              <UButton
+                icon="i-lucide-trash-2"
+                color="error"
+                variant="ghost"
+                @click="clearAllLogs"
+              >
                 {{ $t('common.clear') }}
               </UButton>
 
-              <UButton icon="i-lucide-download" color="neutral" variant="ghost" @click="exportLogs">
+              <UButton
+                icon="i-lucide-download"
+                color="neutral"
+                variant="ghost"
+                @click="exportLogs"
+              >
                 {{ $t('common.export') }}
               </UButton>
             </div>
@@ -123,7 +133,9 @@ onMounted(() => {
                 <div class="text-2xl font-bold">
                   {{ logs.length }}
                 </div>
-                <div class="text-sm text-gray-500">Total Logs</div>
+                <div class="text-sm text-gray-500">
+                  Total Logs
+                </div>
               </div>
             </UCard>
 
@@ -132,7 +144,9 @@ onMounted(() => {
                 <div class="text-2xl font-bold text-red-500">
                   {{ errorCount }}
                 </div>
-                <div class="text-sm text-gray-500">Errors</div>
+                <div class="text-sm text-gray-500">
+                  Errors
+                </div>
               </div>
             </UCard>
 
@@ -141,7 +155,9 @@ onMounted(() => {
                 <div class="text-2xl font-bold text-yellow-500">
                   {{ warnCount }}
                 </div>
-                <div class="text-sm text-gray-500">Warnings</div>
+                <div class="text-sm text-gray-500">
+                  Warnings
+                </div>
               </div>
             </UCard>
 
@@ -150,7 +166,9 @@ onMounted(() => {
                 <div class="text-2xl font-bold text-blue-500">
                   {{ infoCount }}
                 </div>
-                <div class="text-sm text-gray-500">Info</div>
+                <div class="text-sm text-gray-500">
+                  Info
+                </div>
               </div>
             </UCard>
 
@@ -159,7 +177,9 @@ onMounted(() => {
                 <div class="text-2xl font-bold text-gray-500">
                   {{ debugCount }}
                 </div>
-                <div class="text-sm text-gray-500">Debug</div>
+                <div class="text-sm text-gray-500">
+                  Debug
+                </div>
               </div>
             </UCard>
           </div>
@@ -204,8 +224,7 @@ onMounted(() => {
                       <pre
                         v-if="log.error.stack"
                         class="mt-1 text-xs text-red-600 dark:text-red-400 overflow-x-auto"
-                        >{{ log.error.stack }}</pre
-                      >
+                      >{{ log.error.stack }}</pre>
                     </div>
 
                     <!-- Context -->
@@ -218,8 +237,7 @@ onMounted(() => {
                         </summary>
                         <pre
                           class="mt-2 p-2 bg-gray-100 dark:bg-gray-800 rounded text-xs overflow-x-auto"
-                          >{{ JSON.stringify(log.context, null, 2) }}</pre
-                        >
+                        >{{ JSON.stringify(log.context, null, 2) }}</pre>
                       </details>
                     </div>
 

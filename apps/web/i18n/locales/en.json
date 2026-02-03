@@ -92,6 +92,7 @@
   "users": {
     "title": "Users",
     "list": "User List",
+    "admin": "Admin",
     "createUser": "Create User",
     "createUserDescription": "Create a new user account",
     "editUser": "Edit User",
@@ -152,6 +153,9 @@
     "roleNamePlaceholder": "Enter role name",
     "roleDescriptionPlaceholder": "Enter role description",
     "cannotDeleteDefault": "Cannot delete the default role",
+    "skippedDefaultRoles": "{count} default role(s) were skipped",
+    "bulkDeleteConfirm": "Are you sure you want to delete the selected roles? Users with these roles will lose associated permissions.",
+    "bulkDeleteSuccess": "{count} role(s) deleted successfully",
     "assignToUsers": "Assign to Users",
     "viewUsers": "View Users with this Role"
   },
@@ -197,12 +201,139 @@
       "settings": "Settings"
     },
     "groupByResource": "Group by Resource",
-    "ungrouped": "Ungrouped"
+    "ungrouped": "Ungrouped",
+    "bulkDeleteConfirm": "Are you sure you want to delete the selected permissions? This will remove them from all roles.",
+    "bulkDeleteSuccess": "{count} permission(s) deleted successfully",
+    "permissionCount": "{count} permissions"
   },
   "settings": {
     "title": "Settings",
-    "comingSoon": "Coming Soon",
-    "description": "Settings interface is under development."
+    "subtitle": "Configure your application settings",
+    "description": "Manage your account settings and preferences",
+    "noChanges": "No changes to save",
+    "profileUpdateSuccess": "Profile updated successfully",
+    "themeChanged": "Theme updated",
+    "notificationsUpdateSuccess": "Notification settings saved",
+    "passwordChangeSuccess": "Password changed successfully",
+    "passwordChangeFailed": "Failed to change password",
+    "tabs": {
+      "profile": "Profile",
+      "social": "Social Links",
+      "files": "Files",
+      "appearance": "Appearance",
+      "notifications": "Notifications",
+      "security": "Security"
+    },
+    "avatar": {
+      "invalidType": "Please upload an image file",
+      "tooLarge": "Image must be less than 5MB",
+      "uploadSuccess": "Avatar uploaded successfully",
+      "uploadFailed": "Failed to upload avatar",
+      "deleteSuccess": "Avatar removed successfully"
+    },
+    "socialUpdateSuccess": "Social links updated successfully",
+    "profile": {
+      "title": "Profile Settings",
+      "description": "Update your personal information and professional details",
+      "basicInfo": "Basic Information",
+      "professional": "Professional Information",
+      "addressSection": "Address",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "Enter your full name",
+      "email": "Email Address",
+      "emailPlaceholder": "Enter your email",
+      "username": "Username",
+      "usernamePlaceholder": "Enter your username",
+      "phone": "Phone Number",
+      "phonePlaceholder": "+1 (555) 000-0000",
+      "website": "Website",
+      "websitePlaceholder": "https://yourwebsite.com",
+      "bio": "Bio",
+      "bioPlaceholder": "Tell us about yourself...",
+      "jobTitle": "Job Title",
+      "jobTitlePlaceholder": "e.g., Software Engineer",
+      "company": "Company",
+      "companyPlaceholder": "e.g., Acme Inc.",
+      "address": "Street Address",
+      "addressPlaceholder": "123 Main St",
+      "city": "City",
+      "cityPlaceholder": "New York",
+      "country": "Country",
+      "countryPlaceholder": "United States",
+      "postalCode": "Postal Code",
+      "postalCodePlaceholder": "10001"
+    },
+    "social": {
+      "title": "Social Links",
+      "description": "Connect your social media profiles"
+    },
+    "files": {
+      "title": "File Attachments",
+      "description": "Manage your documents, resumes, and other files",
+      "upload": "Upload File",
+      "uploadSuccess": "File uploaded successfully",
+      "uploadFailed": "Failed to upload file",
+      "deleteSuccess": "File deleted successfully",
+      "tooLarge": "File must be less than 10MB",
+      "noFiles": "No files uploaded yet",
+      "uploadFirst": "Upload your first file",
+      "category": "Category",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Optional description...",
+      "categories": {
+        "resume": "Resume",
+        "certificate": "Certificate",
+        "document": "Document",
+        "image": "Image",
+        "other": "Other"
+      }
+    },
+    "appearance": {
+      "title": "Appearance Settings",
+      "description": "Customize how the application looks",
+      "theme": "Theme"
+    },
+    "theme": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "notifications": {
+      "title": "Notification Settings",
+      "description": "Control how you receive notifications",
+      "email": "Email Notifications",
+      "push": "Push Notifications",
+      "emailNotifications": "Email Notifications",
+      "emailNotificationsDesc": "Receive notifications via email",
+      "pushNotifications": "Push Notifications",
+      "pushNotificationsDesc": "Receive push notifications in your browser",
+      "securityAlerts": "Security Alerts",
+      "securityAlertsDesc": "Get notified about security events",
+      "weeklyDigest": "Weekly Digest",
+      "weeklyDigestDesc": "Receive a weekly summary of your activity",
+      "marketingEmails": "Marketing Emails",
+      "marketingEmailsDesc": "Receive promotional emails and offers",
+      "newFeatures": "New Features",
+      "newFeaturesDesc": "Get notified about new features and updates"
+    },
+    "security": {
+      "changePassword": "Change Password",
+      "changePasswordDesc": "Update your account password",
+      "currentPassword": "Current Password",
+      "currentPasswordPlaceholder": "Enter your current password",
+      "newPassword": "New Password",
+      "newPasswordPlaceholder": "Enter a new password",
+      "confirmPassword": "Confirm Password",
+      "confirmPasswordPlaceholder": "Confirm your new password",
+      "passwordRequirements": "Password must be at least 8 characters",
+      "passwordsDoNotMatch": "Passwords do not match",
+      "updatePassword": "Update Password",
+      "accountInfo": "Account Information",
+      "accountInfoDesc": "View your account details",
+      "accountCreated": "Account Created",
+      "lastUpdated": "Last Updated",
+      "accountStatus": "Account Status"
+    }
   },
   "errors": {
     "generic": "An error occurred. Please try again.",
