@@ -80,6 +80,12 @@ export interface RoleResponse {
   name: string
   description: string | null
   is_default: boolean
+  permissions: PermissionResponse[]
+}
+
+export interface RoleListResponse {
+  items: RoleResponse[]
+  total: number
 }
 
 export interface RoleCreate {
@@ -93,6 +99,7 @@ export interface RoleUpdate {
   name?: string
   description?: string
   is_default?: boolean
+  permission_ids?: number[]
 }
 
 // Permission Types
@@ -102,6 +109,11 @@ export interface PermissionResponse {
   description: string | null
   resource: string
   action: string
+}
+
+export interface PermissionListResponse {
+  items: PermissionResponse[]
+  total: number
 }
 
 export interface PermissionCreate {

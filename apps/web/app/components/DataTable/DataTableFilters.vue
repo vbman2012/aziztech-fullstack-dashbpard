@@ -43,7 +43,7 @@ const newFilter = reactive<NewFilterState>({
 
 // Computed properties
 const columnOptions = computed(() => {
-  const options = props.columns.map(col => ({
+  const options = props.columns.map((col) => ({
     label: col.label,
     value: col.id
   }))
@@ -52,7 +52,7 @@ const columnOptions = computed(() => {
 })
 
 const selectedColumn = computed<DataTableColumn | undefined>(() =>
-  props.columns.find(c => c.id === newFilter.column)
+  props.columns.find((c) => c.id === newFilter.column)
 )
 
 const selectedColumnType = computed<string>(() => selectedColumn.value?.filterType || 'text')
@@ -170,7 +170,7 @@ watch(
 
 // Methods
 function getColumnLabel(columnId: string): string {
-  const column = props.columns.find(c => c.id === columnId)
+  const column = props.columns.find((c) => c.id === columnId)
   return column?.label || columnId
 }
 
@@ -198,14 +198,14 @@ function formatFilterValue(filter: FilterCondition): string {
     return '-'
   }
 
-  const column = props.columns.find(c => c.id === filter.column)
+  const column = props.columns.find((c) => c.id === filter.column)
 
   if (column?.filterType === 'boolean') {
     return filter.value ? t('common.yes') : t('common.no')
   }
 
   if (column?.filterType === 'select' && column.filterOptions) {
-    const option = column.filterOptions.find(opt => opt.value === filter.value)
+    const option = column.filterOptions.find((opt) => opt.value === filter.value)
     return option?.label || String(filter.value)
   }
 
@@ -258,13 +258,7 @@ function handleClose(): void {
       <h4 class="font-medium text-gray-900 dark:text-white">
         {{ $t('datatable.advancedFilters') }}
       </h4>
-      <UButton
-        variant="ghost"
-        color="neutral"
-        icon="i-lucide-x"
-        size="sm"
-        @click="handleClose"
-      />
+      <UButton variant="ghost" color="neutral" icon="i-lucide-x" size="sm" @click="handleClose" />
     </div>
 
     <!-- Active filters -->
@@ -288,12 +282,7 @@ function handleClose(): void {
         </button>
       </UBadge>
 
-      <UButton
-        variant="link"
-        color="neutral"
-        size="xs"
-        @click="handleClearAll"
-      >
+      <UButton variant="link" color="neutral" size="xs" @click="handleClearAll">
         {{ $t('datatable.clearAll') }}
       </UButton>
     </div>
@@ -322,7 +311,7 @@ function handleClose(): void {
         <component
           :is="valueInputComponent"
           v-model="newFilter.value"
-          :options="valueInputOptions"
+          :items="valueInputOptions"
           :placeholder="valueInputPlaceholder"
           :type="valueInputType"
           :disabled="isValueInputDisabled"

@@ -5,11 +5,17 @@ Follows Single Responsibility Principle - handles only security operations.
 
 from datetime import datetime, timedelta
 from typing import Any
+import uuid
 
 import bcrypt
 from jose import JWTError, jwt
 
 from app.core.config import settings
+
+
+def generate_jti() -> str:
+    """Generate a unique JWT ID."""
+    return uuid.uuid4().hex
 
 
 class PasswordHandler:
@@ -57,7 +63,7 @@ class JWTHandler:
         subject: str | int,
         expires_delta: timedelta | None = None,
         additional_claims: dict[str, Any] | None = None,
-    ) -> str:
+    ) -> tuple[str, str, datetime]:
         """
         Create a JWT access token.
 
@@ -67,23 +73,30 @@ class JWTHandler:
             additional_claims: Additional claims to include
 
         Returns:
-            Encoded JWT token string
+            Tuple of (encoded JWT token, JTI, expiration datetime)
         """
         if expires_delta:
             expire = datetime.utcnow() + expires_delta
         else:
             expire = datetime.utcnow() + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
 
-        to_encode = {"exp": expire, "sub": str(subject), "type": "access"}
+        jti = generate_jti()
+        to_encode = {
+            "exp": expire,
+            "sub": str(subject),
+            "type": "access",
+            "jti": jti,
+            "iat": datetime.utcnow()
+        }
 
         if additional_claims:
             to_encode.update(additional_claims)
 
         encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
-        return encoded_jwt
+        return encoded_jwt, jti, expire
 
     @staticmethod
-    def create_refresh_token(subject: str | int) -> str:
+    def create_refresh_token(subject: str | int) -> tuple[str, str, datetime]:
         """
         Create a JWT refresh token.
 
@@ -91,14 +104,21 @@ class JWTHandler:
             subject: Subject of the token (usually user ID)
 
         Returns:
-            Encoded JWT refresh token string
+            Tuple of (encoded JWT refresh token, JTI, expiration datetime)
         """
         expire = datetime.utcnow() + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
+        jti = generate_jti()
 
-        to_encode = {"exp": expire, "sub": str(subject), "type": "refresh"}
+        to_encode = {
+            "exp": expire,
+            "sub": str(subject),
+            "type": "refresh",
+            "jti": jti,
+            "iat": datetime.utcnow()
+        }
 
         encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
-        return encoded_jwt
+        return encoded_jwt, jti, expire
 
     @staticmethod
     def decode_token(token: str) -> dict[str, Any]:
@@ -132,13 +152,13 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     return PasswordHandler.verify_password(plain_password, hashed_password)
 
 
-def create_access_token(subject: str | int, **kwargs) -> str:
-    """Create an access token."""
+def create_access_token(subject: str | int, **kwargs) -> tuple[str, str, datetime]:
+    """Create an access token. Returns (token, jti, expires_at)."""
     return JWTHandler.create_access_token(subject, **kwargs)
 
 
-def create_refresh_token(subject: str | int) -> str:
-    """Create a refresh token."""
+def create_refresh_token(subject: str | int) -> tuple[str, str, datetime]:
+    """Create a refresh token. Returns (token, jti, expires_at)."""
     return JWTHandler.create_refresh_token(subject)
 
 

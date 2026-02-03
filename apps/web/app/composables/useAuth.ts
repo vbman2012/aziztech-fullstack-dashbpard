@@ -9,7 +9,7 @@ import { logger } from '~/utils/logger'
 import type { LoginRequest, RegisterRequest, Token, UserResponse } from '~/types/api'
 
 export const useAuth = () => {
-  const { apiFetch } = useApi()
+  const { apiFetch, clearAuth } = useApi()
   const router = useRouter()
 
   // Reactive state
@@ -20,11 +20,11 @@ export const useAuth = () => {
   // Tokens
   const accessToken = useCookie('access_token', {
     maxAge: 60 * 30, // 30 minutes
-    sameSite: 'lax'
+    sameSite: 'lax' as const
   })
   const refreshToken = useCookie('refresh_token', {
     maxAge: 60 * 60 * 24 * 7, // 7 days
-    sameSite: 'lax'
+    sameSite: 'lax' as const
   })
 
   /**
@@ -44,8 +44,8 @@ export const useAuth = () => {
       accessToken.value = data.access_token
       refreshToken.value = data.refresh_token
 
-      // Fetch user profile
-      await fetchUser()
+      // Fetch user profile with the new token directly (avoid race condition)
+      await fetchUser(data.access_token)
 
       logger.info('Login successful', { username: credentials.username })
 
@@ -101,30 +101,45 @@ export const useAuth = () => {
   const logout = async () => {
     try {
       logger.info('Logout initiated', { username: user.value?.username })
-      await apiFetch('/auth/logout', { method: 'POST' })
+
+      // Send logout request with refresh token to blacklist it
+      await apiFetch('/auth/logout', {
+        method: 'POST',
+        body: { refresh_token: refreshToken.value }
+      })
     } catch (error) {
       logger.warn('Logout API call failed', { error })
-      // Ignore errors on logout
+      // Ignore errors on logout - still clear local state
     } finally {
       // Clear tokens and user state
       accessToken.value = null
       refreshToken.value = null
       user.value = null
 
+      // Also clear via useApi's clearAuth
+      clearAuth()
+
       logger.info('Logout complete')
 
       // Redirect to login
-      await router.push('/login')
+      await navigateTo('/login')
     }
   }
 
   /**
    * Fetch current user profile
+   * @param token - Optional access token to use (bypasses cookie for immediate use after login)
    */
-  const fetchUser = async () => {
+  const fetchUser = async (token?: string) => {
     try {
       logger.debug('Fetching user profile')
-      const data = await apiFetch<UserResponse>('/auth/me')
+
+      // Use provided token or fall back to cookie
+      const authToken = token || accessToken.value
+
+      const data = await apiFetch<UserResponse>('/auth/me', {
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined
+      })
       user.value = data
       logger.debug('User profile fetched', { username: data.username, email: data.email })
       return data

@@ -2,6 +2,7 @@
 
 from app.schemas.user import (
     LoginRequest,
+    LogoutRequest,
     Message,
     PaginationParams,
     PermissionCreate,
@@ -23,6 +24,7 @@ from app.schemas.user import (
 
 __all__ = [
     "LoginRequest",
+    "LogoutRequest",
     "Message",
     "PaginationParams",
     "PermissionCreate",

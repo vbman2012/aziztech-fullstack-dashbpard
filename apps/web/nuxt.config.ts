@@ -35,7 +35,7 @@ export default defineNuxtConfig({
   // Type safety and validation
   typescript: {
     strict: true,
-    typeCheck: true,
+    typeCheck: false, // Disabled due to vite-plugin-checker bug - use IDE for type checking
     shim: false
   },
 

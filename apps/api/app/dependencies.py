@@ -14,6 +14,7 @@ from app.core.security import decode_token
 from app.db.database import get_db
 from app.models.user import User
 from app.services.user_service import UserService
+from app.services.token_service import TokenService
 
 # Security scheme
 security = HTTPBearer()
@@ -32,9 +33,23 @@ def get_user_service(db: Session = Depends(get_db)) -> UserService:
     return UserService(db)
 
 
+def get_token_service(db: Session = Depends(get_db)) -> TokenService:
+    """
+    Get TokenService instance.
+
+    Args:
+        db: Database session
+
+    Returns:
+        TokenService instance
+    """
+    return TokenService(db)
+
+
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
     user_service: UserService = Depends(get_user_service),
+    token_service: TokenService = Depends(get_token_service),
 ) -> User:
     """
     Get current authenticated user from JWT token.
@@ -42,6 +57,7 @@ async def get_current_user(
     Args:
         credentials: HTTP authorization credentials
         user_service: User service instance
+        token_service: Token service instance
 
     Returns:
         Current user instance
@@ -65,6 +81,11 @@ async def get_current_user(
 
         user_id: str = payload.get("sub")
         if user_id is None:
+            raise credentials_exception
+
+        # Check if token is blacklisted
+        jti = payload.get("jti")
+        if jti and token_service.is_blacklisted(jti):
             raise credentials_exception
 
     except JWTError:

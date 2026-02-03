@@ -178,6 +178,12 @@ class RefreshTokenRequest(BaseModel):
     refresh_token: str = Field(..., description="Valid refresh token")
 
 
+class LogoutRequest(BaseModel):
+    """Logout request schema."""
+
+    refresh_token: str | None = Field(None, description="Refresh token to blacklist")
+
+
 # ============================================================================
 # Pagination and Filters
 # ============================================================================

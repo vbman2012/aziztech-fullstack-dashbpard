@@ -35,7 +35,7 @@
     "api:migrate:new": "cd apps/api && uv run alembic revision --autogenerate -m",
     "api:migrate:down": "cd apps/api && uv run alembic downgrade -1",
     "api:db:reset": "cd apps/api && rm -f pdf_services.db && uv run alembic upgrade head",
-    "prepare": "turbo run build --filter='./packages/*'",
+    "prepare": "turbo run build --filter='./packages/*' --no-daemon",
     "check": "turbo run lint typecheck test",
     "check:all": "pnpm check && pnpm format:check"
   },

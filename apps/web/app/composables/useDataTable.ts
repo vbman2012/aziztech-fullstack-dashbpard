@@ -108,7 +108,10 @@ export function useDataTable<T extends Record<string, any>>(
     // Apply filters
     filters.value.forEach((filter: FilterCondition) => {
       result = result.filter((row: T) => {
-        const value = row[filter.column as keyof T]
+        // Find the column to get the correct data key
+        const column = cols.find((c) => c.id === filter.column)
+        const dataKey = column?.key || filter.column
+        const value = row[dataKey as keyof T]
         return applyFilter(value, filter)
       })
     })

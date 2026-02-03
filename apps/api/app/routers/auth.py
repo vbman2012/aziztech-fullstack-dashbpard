@@ -2,13 +2,17 @@
 Authentication router for login, registration, and token management.
 """
 
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError
 
 from app.core.security import create_access_token, create_refresh_token, decode_token
-from app.dependencies import CurrentUser, get_user_service
+from app.dependencies import CurrentUser, get_user_service, get_token_service
 from app.schemas.user import (
     LoginRequest,
+    LogoutRequest,
     Message,
     RefreshTokenRequest,
     Token,
@@ -16,8 +20,10 @@ from app.schemas.user import (
     UserResponse,
 )
 from app.services.user_service import UserService
+from app.services.token_service import TokenService
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
+security = HTTPBearer()
 
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
@@ -54,16 +60,18 @@ def login(login_data: LoginRequest, user_service: UserService = Depends(get_user
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # Create tokens
-    access_token = create_access_token(subject=user.id)
-    refresh_token = create_refresh_token(subject=user.id)
+    # Create tokens (now returns tuples with JTI and expiry)
+    access_token, _, _ = create_access_token(subject=user.id)
+    refresh_token, _, _ = create_refresh_token(subject=user.id)
 
     return Token(access_token=access_token, refresh_token=refresh_token, token_type="bearer")
 
 
 @router.post("/refresh", response_model=Token)
 def refresh_access_token(
-    refresh_data: RefreshTokenRequest, user_service: UserService = Depends(get_user_service)
+    refresh_data: RefreshTokenRequest,
+    user_service: UserService = Depends(get_user_service),
+    token_service: TokenService = Depends(get_token_service),
 ):
     """
     Refresh access token using refresh token.
@@ -79,6 +87,13 @@ def refresh_access_token(
                 status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token type"
             )
 
+        # Check if token is blacklisted
+        old_jti = payload.get("jti")
+        if old_jti and token_service.is_blacklisted(old_jti):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED, detail="Token has been revoked"
+            )
+
         user_id = int(payload.get("sub"))
 
         # Verify user exists and is active
@@ -88,9 +103,20 @@ def refresh_access_token(
                 status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or inactive"
             )
 
+        # Blacklist old refresh token
+        if old_jti:
+            exp = payload.get("exp")
+            expires_at = datetime.utcfromtimestamp(exp) if exp else datetime.utcnow()
+            token_service.blacklist_token(
+                jti=old_jti,
+                token_type="refresh",
+                user_id=user_id,
+                expires_at=expires_at
+            )
+
         # Create new tokens
-        access_token = create_access_token(subject=user.id)
-        refresh_token = create_refresh_token(subject=user.id)
+        access_token, _, _ = create_access_token(subject=user.id)
+        refresh_token, _, _ = create_refresh_token(subject=user.id)
 
         return Token(access_token=access_token, refresh_token=refresh_token, token_type="bearer")
 
@@ -111,16 +137,51 @@ def get_current_user_info(current_user: CurrentUser):
 
 
 @router.post("/logout", response_model=Message)
-def logout(current_user: CurrentUser):
+def logout(
+    current_user: CurrentUser,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    token_service: TokenService = Depends(get_token_service),
+    logout_data: LogoutRequest | None = None,
+):
     """
     Logout current user.
 
-    Note: With JWT, actual logout happens on the client side by removing tokens.
-    This endpoint is mainly for logging/audit purposes.
+    Blacklists the current access token and optionally the refresh token.
+    
+    - **refresh_token**: Optional refresh token to blacklist
     """
-    # In a production system, you might want to:
-    # - Add token to a blacklist
-    # - Log the logout event
-    # - Revoke refresh tokens
+    try:
+        # Blacklist access token
+        access_payload = decode_token(credentials.credentials)
+        access_jti = access_payload.get("jti")
+        if access_jti:
+            exp = access_payload.get("exp")
+            expires_at = datetime.utcfromtimestamp(exp) if exp else datetime.utcnow()
+            token_service.blacklist_token(
+                jti=access_jti,
+                token_type="access",
+                user_id=current_user.id,
+                expires_at=expires_at
+            )
+
+        # Blacklist refresh token if provided
+        if logout_data and logout_data.refresh_token:
+            try:
+                refresh_payload = decode_token(logout_data.refresh_token)
+                refresh_jti = refresh_payload.get("jti")
+                if refresh_jti:
+                    exp = refresh_payload.get("exp")
+                    expires_at = datetime.utcfromtimestamp(exp) if exp else datetime.utcnow()
+                    token_service.blacklist_token(
+                        jti=refresh_jti,
+                        token_type="refresh",
+                        user_id=current_user.id,
+                        expires_at=expires_at
+                    )
+            except JWTError:
+                pass  # Invalid refresh token, ignore
+
+    except JWTError:
+        pass  # Token already invalid, ignore
 
     return Message(message="Successfully logged out")

@@ -100,7 +100,7 @@ const navigationGroups = computed(() => [
         label: t('nav.roles'),
         icon: 'i-lucide-shield',
         to: '/dashboard/roles',
-        badge: '3'
+        badge: null
       },
       {
         label: t('nav.permissions'),
@@ -172,19 +172,19 @@ const userMenuItems = computed(() => [
     {
       label: t('nav.profile'),
       icon: 'i-lucide-user',
-      click: () => navigateTo('/dashboard/profile')
+      onSelect: () => navigateTo('/dashboard/profile')
     },
     {
       label: t('nav.settings'),
       icon: 'i-lucide-settings',
-      click: () => navigateTo('/dashboard/settings')
+      onSelect: () => navigateTo('/dashboard/settings')
     }
   ],
   [
     {
       label: t('auth.logout'),
       icon: 'i-lucide-log-out',
-      click: logout
+      onSelect: () => logout()
     }
   ]
 ])
