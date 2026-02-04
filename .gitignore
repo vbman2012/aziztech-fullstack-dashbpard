@@ -58,3 +58,8 @@ venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+apps/api/uploads/attachments/1/44c5692fbb1f4952a103ccff4c820df7.pdf
+apps/api/uploads/attachments/1/aa5486ab5a024e96bfd3b6c06167641a.pdf
+*.pdf
+.apps/api/uploads/attachments/*
+apps/api/uploads/attachments/

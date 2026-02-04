@@ -31,8 +31,12 @@ const { user, fetchUser } = useAuth()
 const toast = useToast()
 const colorMode = useColorMode()
 
-// API base URL for avatar/files
-const apiBase = config.public.apiBase || 'http://localhost:8000'
+// Base URL for static files (avatar, attachments) - remove /api/v1 prefix
+const staticBaseUrl = computed(() => {
+  const base = config.public.apiBase || 'http://localhost:8000'
+  // Remove /api/v1 or similar API prefix to get the root URL
+  return base.replace(/\/api\/v\d+$/, '')
+})
 
 // Active tab
 const activeTab = ref('profile')
@@ -172,7 +176,7 @@ const isUploadingAvatar = ref(false)
 
 const avatarUrl = computed(() => {
   if (profile.value?.avatar_url) {
-    return `${apiBase}${profile.value.avatar_url}`
+    return `${staticBaseUrl.value}${profile.value.avatar_url}`
   }
   return null
 })
@@ -181,7 +185,7 @@ const userInitials = computed(() => {
   const name = user.value?.full_name || user.value?.username || 'U'
   return name
     .split(' ')
-    .map(n => n[0])
+    .map((n) => n[0])
     .join('')
     .toUpperCase()
     .slice(0, 2)
@@ -420,7 +424,7 @@ const handleFileUpload = async (event: Event) => {
 const deleteAttachment = async (attachment: UserAttachment) => {
   try {
     await apiFetch(`/profile/me/attachments/${attachment.id}`, { method: 'DELETE' })
-    attachments.value = attachments.value.filter(a => a.id !== attachment.id)
+    attachments.value = attachments.value.filter((a) => a.id !== attachment.id)
 
     toast.add({
       title: t('settings.files.deleteSuccess'),
@@ -436,7 +440,10 @@ const deleteAttachment = async (attachment: UserAttachment) => {
 }
 
 const downloadAttachment = (attachment: UserAttachment) => {
-  window.open(`${apiBase}/api/v1/profile/me/attachments/${attachment.id}/download`, '_blank')
+  window.open(
+    `${staticBaseUrl.value}/api/v1/profile/me/attachments/${attachment.id}/download`,
+    '_blank'
+  )
 }
 
 const formatFileSize = (bytes: number) => {
@@ -554,9 +561,9 @@ const passwordsMatch = computed(() => {
 
 const isPasswordValid = computed(() => {
   return (
-    passwordForm.value.currentPassword.length >= 1
-    && passwordForm.value.newPassword.length >= 8
-    && passwordsMatch.value
+    passwordForm.value.currentPassword.length >= 1 &&
+    passwordForm.value.newPassword.length >= 8 &&
+    passwordsMatch.value
   )
 })
 
@@ -603,18 +610,8 @@ const handlePasswordChange = async () => {
         <!-- Background Pattern -->
         <div class="absolute inset-0 opacity-10">
           <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <pattern
-              id="grid"
-              width="10"
-              height="10"
-              patternUnits="userSpaceOnUse"
-            >
-              <circle
-                cx="1"
-                cy="1"
-                r="1"
-                fill="white"
-              />
+            <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+              <circle cx="1" cy="1" r="1" fill="white" />
             </pattern>
             <rect width="100%" height="100%" fill="url(#grid)" />
           </svg>
