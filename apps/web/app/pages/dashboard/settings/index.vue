@@ -11,7 +11,14 @@ import {
   useRuntimeConfig
 } from '#imports'
 import { logger } from '~/utils/logger'
-import type { UserUpdateMe, UserProfile, UserProfileUpdate, UserAttachment } from '~/types/api'
+import type {
+  UserUpdateMe,
+  UserProfile,
+  UserProfileUpdate,
+  UserAttachment,
+  TOTPSetupResponse,
+  TOTPStatusResponse
+} from '~/types/api'
 
 definePageMeta({
   middleware: 'auth',
@@ -30,6 +37,12 @@ const { apiFetch } = useApi()
 const { user, fetchUser } = useAuth()
 const toast = useToast()
 const colorMode = useColorMode()
+
+// Copy text to clipboard
+const copyToClipboard = async (text: string) => {
+  await navigator.clipboard.writeText(text)
+  toast.add({ title: t('common.copied'), color: 'success' })
+}
 
 // Base URL for static files (avatar, attachments) - remove /api/v1 prefix
 const staticBaseUrl = computed(() => {
@@ -598,6 +611,129 @@ const handlePasswordChange = async () => {
     isPasswordSubmitting.value = false
   }
 }
+
+// ============================================================================
+// Two-Factor Authentication (2FA)
+// ============================================================================
+const twoFactorEnabled = ref(false)
+const twoFactorSetup = ref<TOTPSetupResponse | null>(null)
+const isSettingUp2FA = ref(false)
+const isEnabling2FA = ref(false)
+const isDisabling2FA = ref(false)
+const show2FASetupModal = ref(false)
+const show2FADisableModal = ref(false)
+const totpVerifyCode = ref('')
+const disableForm = ref({
+  password: '',
+  code: ''
+})
+
+// Fetch 2FA status
+const fetch2FAStatus = async () => {
+  try {
+    const status = await apiFetch<TOTPStatusResponse>('/auth/2fa/status')
+    twoFactorEnabled.value = status.enabled
+  } catch (error) {
+    logger.error('Failed to fetch 2FA status', error as Error)
+  }
+}
+
+// Start 2FA setup
+const start2FASetup = async () => {
+  isSettingUp2FA.value = true
+  try {
+    const setup = await apiFetch<TOTPSetupResponse>('/auth/2fa/setup', {
+      method: 'POST'
+    })
+    twoFactorSetup.value = setup
+    show2FASetupModal.value = true
+  } catch (error) {
+    logger.error('Failed to setup 2FA', error as Error)
+    toast.add({
+      title: t('settings.twoFactor.setupFailed'),
+      color: 'error'
+    })
+  } finally {
+    isSettingUp2FA.value = false
+  }
+}
+
+// Enable 2FA with verification code
+const enable2FA = async () => {
+  if (totpVerifyCode.value.length !== 6) {
+    return
+  }
+
+  isEnabling2FA.value = true
+  try {
+    await apiFetch('/auth/2fa/enable', {
+      method: 'POST',
+      body: { code: totpVerifyCode.value }
+    })
+
+    twoFactorEnabled.value = true
+    show2FASetupModal.value = false
+    twoFactorSetup.value = null
+    totpVerifyCode.value = ''
+
+    toast.add({
+      title: t('settings.twoFactor.enableSuccess'),
+      color: 'success'
+    })
+  } catch (error) {
+    logger.error('Failed to enable 2FA', error as Error)
+    toast.add({
+      title: t('settings.twoFactor.invalidCode'),
+      color: 'error'
+    })
+  } finally {
+    isEnabling2FA.value = false
+  }
+}
+
+// Disable 2FA
+const disable2FA = async () => {
+  if (disableForm.value.code.length !== 6 || !disableForm.value.password) {
+    return
+  }
+
+  isDisabling2FA.value = true
+  try {
+    await apiFetch('/auth/2fa/disable', {
+      method: 'POST',
+      body: disableForm.value
+    })
+
+    twoFactorEnabled.value = false
+    show2FADisableModal.value = false
+    disableForm.value = { password: '', code: '' }
+
+    toast.add({
+      title: t('settings.twoFactor.disableSuccess'),
+      color: 'success'
+    })
+  } catch (error) {
+    logger.error('Failed to disable 2FA', error as Error)
+    toast.add({
+      title: t('settings.twoFactor.disableFailed'),
+      color: 'error'
+    })
+  } finally {
+    isDisabling2FA.value = false
+  }
+}
+
+// Cancel 2FA setup
+const cancel2FASetup = () => {
+  show2FASetupModal.value = false
+  twoFactorSetup.value = null
+  totpVerifyCode.value = ''
+}
+
+// Fetch 2FA status on mount
+onMounted(() => {
+  fetch2FAStatus()
+})
 </script>
 
 <template>
@@ -1295,6 +1431,141 @@ const handlePasswordChange = async () => {
               </template>
             </UCard>
 
+            <!-- Two-Factor Authentication -->
+            <UCard>
+              <template #header>
+                <div class="flex items-center gap-3">
+                  <div class="p-2 bg-primary-100 dark:bg-primary-900/30 rounded-lg">
+                    <UIcon name="i-lucide-smartphone" class="w-5 h-5 text-primary" />
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex items-center gap-3">
+                      <h3 class="text-lg font-semibold">
+                        {{ t('settings.twoFactor.title') }}
+                      </h3>
+                      <UBadge v-if="twoFactorEnabled" color="success" variant="soft">
+                        {{ t('settings.twoFactor.enabled') }}
+                      </UBadge>
+                      <UBadge v-else color="warning" variant="soft">
+                        {{ t('settings.twoFactor.disabled') }}
+                      </UBadge>
+                    </div>
+                    <p class="text-sm text-gray-500">
+                      {{ t('settings.twoFactor.description') }}
+                    </p>
+                  </div>
+                </div>
+              </template>
+
+              <div class="space-y-4">
+                <!-- 2FA Status Info -->
+                <div
+                  class="flex items-start gap-4 p-4 rounded-lg"
+                  :class="
+                    twoFactorEnabled
+                      ? 'bg-success-50 dark:bg-success-900/20 border border-success-200 dark:border-success-800'
+                      : 'bg-warning-50 dark:bg-warning-900/20 border border-warning-200 dark:border-warning-800'
+                  "
+                >
+                  <div
+                    class="p-2 rounded-full"
+                    :class="
+                      twoFactorEnabled
+                        ? 'bg-success-100 dark:bg-success-900/30'
+                        : 'bg-warning-100 dark:bg-warning-900/30'
+                    "
+                  >
+                    <UIcon
+                      :name="twoFactorEnabled ? 'i-lucide-shield-check' : 'i-lucide-shield-alert'"
+                      class="w-6 h-6"
+                      :class="twoFactorEnabled ? 'text-success' : 'text-warning'"
+                    />
+                  </div>
+                  <div class="flex-1">
+                    <h4
+                      class="font-medium"
+                      :class="
+                        twoFactorEnabled
+                          ? 'text-success-700 dark:text-success-300'
+                          : 'text-warning-700 dark:text-warning-300'
+                      "
+                    >
+                      {{
+                        twoFactorEnabled
+                          ? t('settings.twoFactor.statusEnabled')
+                          : t('settings.twoFactor.statusDisabled')
+                      }}
+                    </h4>
+                    <p
+                      class="text-sm mt-1"
+                      :class="
+                        twoFactorEnabled
+                          ? 'text-success-600 dark:text-success-400'
+                          : 'text-warning-600 dark:text-warning-400'
+                      "
+                    >
+                      {{
+                        twoFactorEnabled
+                          ? t('settings.twoFactor.statusEnabledDesc')
+                          : t('settings.twoFactor.statusDisabledDesc')
+                      }}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Supported Apps Info -->
+                <div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                  <h4 class="font-medium text-gray-900 dark:text-white mb-2">
+                    {{ t('settings.twoFactor.supportedApps') }}
+                  </h4>
+                  <div class="flex flex-wrap gap-3">
+                    <div
+                      class="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-gray-700 rounded-full border border-gray-200 dark:border-gray-600"
+                    >
+                      <UIcon name="i-simple-icons-google" class="w-4 h-4" />
+                      <span class="text-sm">Google Authenticator</span>
+                    </div>
+                    <div
+                      class="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-gray-700 rounded-full border border-gray-200 dark:border-gray-600"
+                    >
+                      <UIcon name="i-simple-icons-microsoft" class="w-4 h-4" />
+                      <span class="text-sm">Microsoft Authenticator</span>
+                    </div>
+                    <div
+                      class="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-gray-700 rounded-full border border-gray-200 dark:border-gray-600"
+                    >
+                      <UIcon name="i-simple-icons-1password" class="w-4 h-4" />
+                      <span class="text-sm">1Password</span>
+                    </div>
+                    <div
+                      class="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-gray-700 rounded-full border border-gray-200 dark:border-gray-600"
+                    >
+                      <UIcon name="i-lucide-shield" class="w-4 h-4" />
+                      <span class="text-sm">Authy</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <template #footer>
+                <div class="flex justify-end gap-3">
+                  <UButton
+                    v-if="!twoFactorEnabled"
+                    color="primary"
+                    :loading="isSettingUp2FA"
+                    @click="start2FASetup"
+                  >
+                    <UIcon name="i-lucide-shield-plus" class="w-4 h-4 me-2" />
+                    {{ t('settings.twoFactor.enable') }}
+                  </UButton>
+                  <UButton v-else color="error" variant="soft" @click="show2FADisableModal = true">
+                    <UIcon name="i-lucide-shield-off" class="w-4 h-4 me-2" />
+                    {{ t('settings.twoFactor.disable') }}
+                  </UButton>
+                </div>
+              </template>
+            </UCard>
+
             <!-- Account Info -->
             <UCard>
               <template #header>
@@ -1344,5 +1615,150 @@ const handlePasswordChange = async () => {
         </template>
       </div>
     </div>
+
+    <!-- 2FA Setup Modal -->
+    <UModal v-model:open="show2FASetupModal" :title="t('settings.twoFactor.setupTitle')">
+      <template #content>
+        <div class="p-6 space-y-6">
+          <!-- Step 1: Scan QR Code -->
+          <div class="text-center">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              {{ t('settings.twoFactor.step1Title') }}
+            </h3>
+            <p class="text-sm text-gray-500 mb-4">
+              {{ t('settings.twoFactor.step1Desc') }}
+            </p>
+
+            <!-- QR Code -->
+            <div v-if="twoFactorSetup?.qr_code" class="flex justify-center mb-4">
+              <div class="p-4 bg-white rounded-xl shadow-lg">
+                <img
+                  :src="`data:image/png;base64,${twoFactorSetup.qr_code}`"
+                  alt="2FA QR Code"
+                  class="w-48 h-48"
+                />
+              </div>
+            </div>
+
+            <!-- Manual Entry -->
+            <div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+              <p class="text-xs text-gray-500 mb-2">
+                {{ t('settings.twoFactor.manualEntry') }}
+              </p>
+              <div class="flex items-center justify-center gap-2">
+                <code
+                  class="px-3 py-1.5 bg-gray-100 dark:bg-gray-700 rounded font-mono text-sm select-all"
+                >
+                  {{ twoFactorSetup?.secret }}
+                </code>
+                <UButton
+                  variant="ghost"
+                  color="neutral"
+                  size="xs"
+                  icon="i-lucide-copy"
+                  @click="copyToClipboard(twoFactorSetup?.secret || '')"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Verify Code -->
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              {{ t('settings.twoFactor.step2Title') }}
+            </h3>
+            <p class="text-sm text-gray-500 mb-4">
+              {{ t('settings.twoFactor.step2Desc') }}
+            </p>
+
+            <div class="max-w-xs mx-auto">
+              <UInput
+                v-model="totpVerifyCode"
+                size="lg"
+                class="text-center font-mono text-2xl tracking-widest"
+                placeholder="000000"
+                maxlength="6"
+                :disabled="isEnabling2FA"
+                @keyup.enter="enable2FA"
+              />
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <template #footer>
+        <div class="flex justify-end gap-3">
+          <UButton variant="ghost" color="neutral" @click="cancel2FASetup">
+            {{ t('common.cancel') }}
+          </UButton>
+          <UButton
+            color="primary"
+            :loading="isEnabling2FA"
+            :disabled="totpVerifyCode.length !== 6"
+            @click="enable2FA"
+          >
+            {{ t('settings.twoFactor.verify') }}
+          </UButton>
+        </div>
+      </template>
+    </UModal>
+
+    <!-- 2FA Disable Modal -->
+    <UModal v-model:open="show2FADisableModal" :title="t('settings.twoFactor.disableTitle')">
+      <template #content>
+        <div class="p-6 space-y-4">
+          <div
+            class="flex items-start gap-4 p-4 bg-warning-50 dark:bg-warning-900/20 border border-warning-200 dark:border-warning-800 rounded-lg"
+          >
+            <UIcon
+              name="i-lucide-alert-triangle"
+              class="w-6 h-6 text-warning flex-shrink-0 mt-0.5"
+            />
+            <div>
+              <h4 class="font-medium text-warning-700 dark:text-warning-300">
+                {{ t('settings.twoFactor.disableWarningTitle') }}
+              </h4>
+              <p class="text-sm mt-1 text-warning-600 dark:text-warning-400">
+                {{ t('settings.twoFactor.disableWarningDesc') }}
+              </p>
+            </div>
+          </div>
+
+          <UFormField :label="t('settings.twoFactor.passwordLabel')">
+            <UInput
+              v-model="disableForm.password"
+              type="password"
+              :placeholder="t('settings.twoFactor.passwordPlaceholder')"
+              icon="i-lucide-lock"
+            />
+          </UFormField>
+
+          <UFormField :label="t('settings.twoFactor.codeLabel')">
+            <UInput
+              v-model="disableForm.code"
+              class="font-mono"
+              placeholder="000000"
+              maxlength="6"
+            />
+          </UFormField>
+        </div>
+      </template>
+
+      <template #footer>
+        <div class="flex justify-end gap-3">
+          <UButton variant="ghost" color="neutral" @click="show2FADisableModal = false">
+            {{ t('common.cancel') }}
+          </UButton>
+          <UButton
+            color="error"
+            :loading="isDisabling2FA"
+            :disabled="disableForm.code.length !== 6 || !disableForm.password"
+            @click="disable2FA"
+          >
+            {{ t('settings.twoFactor.confirmDisable') }}
+          </UButton>
+        </div>
+      </template>
+    </UModal>
   </div>
 </template>

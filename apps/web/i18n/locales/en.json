@@ -26,7 +26,8 @@
     "refresh": "Refresh",
     "menu": "Menu",
     "clear": "Clear",
-    "export": "Export"
+    "export": "Export",
+    "copied": "Copied to clipboard"
   },
   "auth": {
     "login": "Sign In",
@@ -55,7 +56,14 @@
     "passwordMinLength": "Password must be at least 8 characters",
     "fieldRequired": "This field is required",
     "invalidEmail": "Invalid email address",
-    "fullName": "Full Name"
+    "fullName": "Full Name",
+    "twoFactorTitle": "Two-Factor Authentication",
+    "twoFactorRequired": "Verification Required",
+    "twoFactorMessage": "Enter the 6-digit code from your authenticator app",
+    "twoFactorHelp": "Open your authenticator app (Google Authenticator, Authy, etc.) to view your code",
+    "enterCode": "Enter verification code",
+    "verify": "Verify",
+    "invalid2FACode": "Invalid verification code. Please try again."
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -333,6 +341,38 @@
       "accountCreated": "Account Created",
       "lastUpdated": "Last Updated",
       "accountStatus": "Account Status"
+    },
+    "twoFactor": {
+      "title": "Two-Factor Authentication",
+      "description": "Add an extra layer of security to your account using an authenticator app",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "enable": "Enable 2FA",
+      "disable": "Disable 2FA",
+      "statusEnabled": "Your account is protected",
+      "statusEnabledDesc": "Two-factor authentication is active. You'll need your authenticator app to sign in.",
+      "statusDisabled": "Additional security recommended",
+      "statusDisabledDesc": "Enable two-factor authentication to add an extra layer of protection to your account.",
+      "supportedApps": "Supported Authenticator Apps",
+      "setupTitle": "Set Up Two-Factor Authentication",
+      "step1Title": "Step 1: Scan QR Code",
+      "step1Desc": "Scan this QR code with your authenticator app",
+      "step2Title": "Step 2: Verify Setup",
+      "step2Desc": "Enter the 6-digit code from your authenticator app to complete setup",
+      "manualEntry": "Can't scan? Enter this code manually:",
+      "verify": "Verify & Enable",
+      "enableSuccess": "Two-factor authentication enabled successfully",
+      "setupFailed": "Failed to set up two-factor authentication",
+      "invalidCode": "Invalid verification code. Please try again.",
+      "disableTitle": "Disable Two-Factor Authentication",
+      "disableWarningTitle": "This will reduce your account security",
+      "disableWarningDesc": "Without two-factor authentication, your account will only be protected by your password.",
+      "passwordLabel": "Enter your password",
+      "passwordPlaceholder": "Your current password",
+      "codeLabel": "Enter current 2FA code",
+      "confirmDisable": "Disable 2FA",
+      "disableSuccess": "Two-factor authentication has been disabled",
+      "disableFailed": "Failed to disable two-factor authentication"
     }
   },
   "errors": {

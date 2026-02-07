@@ -2,14 +2,15 @@
 Authentication router for login, registration, and token management.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
+from typing import Union
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError
 
 from app.core.security import create_access_token, create_refresh_token, decode_token
-from app.dependencies import CurrentUser, get_user_service, get_token_service
+from app.dependencies import CurrentUser, get_user_service, get_token_service, get_db
 from app.schemas.user import (
     LoginRequest,
     LogoutRequest,
@@ -20,8 +21,11 @@ from app.schemas.user import (
     UserCreate,
     UserResponse,
 )
+from app.schemas.totp import TOTPRequiredResponse, TOTPLoginVerifyRequest
 from app.services.user_service import UserService
 from app.services.token_service import TokenService
+from app.services.totp_service import TOTPService
+from sqlalchemy.orm import Session
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 security = HTTPBearer()
@@ -42,12 +46,17 @@ def register(user_in: UserCreate, user_service: UserService = Depends(get_user_s
     return user
 
 
-@router.post("/login", response_model=Token)
-def login(login_data: LoginRequest, user_service: UserService = Depends(get_user_service)):
+@router.post("/login", response_model=Union[Token, TOTPRequiredResponse])
+def login(
+    login_data: LoginRequest,
+    user_service: UserService = Depends(get_user_service),
+    db: Session = Depends(get_db),
+):
     """
     Login with username/email and password.
 
-    Returns JWT access and refresh tokens.
+    Returns JWT access and refresh tokens if 2FA is not enabled.
+    Returns a temporary token if 2FA is enabled (requires /login/verify-2fa).
 
     - **username**: Username or email
     - **password**: User password
@@ -61,11 +70,77 @@ def login(login_data: LoginRequest, user_service: UserService = Depends(get_user
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    # Check if 2FA is enabled
+    if user.totp_enabled and user.totp_secret:
+        # Create a temporary token for 2FA verification (short-lived)
+        temp_token, _, _ = create_access_token(
+            subject=user.id,
+            expires_delta=timedelta(minutes=5),
+            additional_claims={"type": "2fa_pending", "requires_2fa": True},
+        )
+        return TOTPRequiredResponse(
+            requires_totp=True,
+            message="Two-factor authentication required",
+            temp_token=temp_token,
+        )
+
     # Create tokens (now returns tuples with JTI and expiry)
     access_token, _, _ = create_access_token(subject=user.id)
     refresh_token, _, _ = create_refresh_token(subject=user.id)
 
     return Token(access_token=access_token, refresh_token=refresh_token, token_type="bearer")
+
+
+@router.post("/login/verify-2fa", response_model=Token)
+def verify_2fa_login(
+    request: TOTPLoginVerifyRequest,
+    user_service: UserService = Depends(get_user_service),
+    db: Session = Depends(get_db),
+):
+    """
+    Complete login by verifying 2FA code.
+
+    - **temp_token**: Temporary token from /login response
+    - **code**: 6-digit TOTP code from authenticator app
+    """
+    try:
+        payload = decode_token(request.temp_token)
+
+        # Verify this is a 2FA pending token
+        if payload.get("type") != "2fa_pending":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid token type",
+            )
+
+        user_id = int(payload.get("sub"))
+        user = user_service.get_by_id(user_id)
+
+        if not user or not user.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="User not found or inactive",
+            )
+
+        # Verify TOTP code
+        totp_service = TOTPService(db)
+        if not totp_service.verify_user_totp(user, request.code):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid verification code",
+            )
+
+        # Create full tokens
+        access_token, _, _ = create_access_token(subject=user.id)
+        refresh_token, _, _ = create_refresh_token(subject=user.id)
+
+        return Token(access_token=access_token, refresh_token=refresh_token, token_type="bearer")
+
+    except JWTError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+        )
 
 
 @router.post("/refresh", response_model=Token)

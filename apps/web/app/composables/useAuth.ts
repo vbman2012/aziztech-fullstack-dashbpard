@@ -6,7 +6,22 @@ import { computed, ref } from 'vue'
 import { useState, useCookie, useRouter, navigateTo } from '#imports'
 import { useApi } from './useApi'
 import { logger } from '~/utils/logger'
-import type { LoginRequest, RegisterRequest, Token, UserResponse } from '~/types/api'
+import type {
+  LoginRequest,
+  RegisterRequest,
+  Token,
+  UserResponse,
+  TOTPRequiredResponse,
+  TOTPLoginVerifyRequest
+} from '~/types/api'
+
+// Type for login response which can be either Token or TOTPRequiredResponse
+type LoginResponse = Token | TOTPRequiredResponse
+
+// Type guard to check if response requires 2FA
+const requires2FA = (response: LoginResponse): response is TOTPRequiredResponse => {
+  return 'requires_totp' in response && response.requires_totp === true
+}
 
 export const useAuth = () => {
   const { apiFetch, clearAuth } = useApi()
@@ -29,18 +44,30 @@ export const useAuth = () => {
 
   /**
    * Login user
+   * Returns requires2FA: true with temp_token if 2FA verification is needed
    */
   const login = async (credentials: LoginRequest) => {
     try {
       isLoading.value = true
       logger.info('Login attempt', { username: credentials.username })
 
-      const data = await apiFetch<Token>('/auth/login', {
+      const data = await apiFetch<LoginResponse>('/auth/login', {
         method: 'POST',
         body: credentials
       })
 
-      // Store tokens
+      // Check if 2FA is required
+      if (requires2FA(data)) {
+        logger.info('2FA verification required', { username: credentials.username })
+        return {
+          success: false,
+          requires2FA: true,
+          tempToken: data.temp_token,
+          message: data.message
+        }
+      }
+
+      // Store tokens (normal login without 2FA)
       accessToken.value = data.access_token
       refreshToken.value = data.refresh_token
 
@@ -58,6 +85,43 @@ export const useAuth = () => {
       return {
         success: false,
         error: error.data?.detail || 'Login failed'
+      }
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  /**
+   * Complete login with 2FA code
+   */
+  const verify2FA = async (tempToken: string, code: string) => {
+    try {
+      isLoading.value = true
+      logger.info('2FA verification attempt')
+
+      const data = await apiFetch<Token>('/auth/login/verify-2fa', {
+        method: 'POST',
+        body: { temp_token: tempToken, code } as TOTPLoginVerifyRequest
+      })
+
+      // Store tokens
+      accessToken.value = data.access_token
+      refreshToken.value = data.refresh_token
+
+      // Fetch user profile
+      await fetchUser(data.access_token)
+
+      logger.info('2FA verification successful')
+
+      // Redirect to dashboard
+      await router.push('/dashboard')
+
+      return { success: true }
+    } catch (error: any) {
+      logger.error('2FA verification failed', error)
+      return {
+        success: false,
+        error: error.data?.detail || 'Invalid verification code'
       }
     } finally {
       isLoading.value = false
@@ -175,6 +239,7 @@ export const useAuth = () => {
     isLoading,
     isAdmin,
     login,
+    verify2FA,
     register,
     logout,
     fetchUser,

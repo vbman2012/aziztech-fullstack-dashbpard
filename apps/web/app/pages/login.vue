@@ -5,7 +5,7 @@ definePageMeta({
 })
 
 const { t } = useI18n()
-const { login, isLoading } = useAuth()
+const { login, verify2FA, isLoading } = useAuth()
 
 useSeoMeta({
   title: `${t('auth.login')} - ${t('common.appName')}`,
@@ -25,6 +25,13 @@ const errors = reactive({
 const error = ref<string | null>(null)
 const showPassword = ref(false)
 const rememberMe = ref(false)
+
+// 2FA state
+const show2FAModal = ref(false)
+const tempToken = ref('')
+const totpCode = ref('')
+const is2FAVerifying = ref(false)
+const twoFAError = ref<string | null>(null)
 
 const canSubmit = computed(() => {
   return form.username.trim().length > 0 && form.password.length > 0 && !isLoading.value
@@ -67,9 +74,47 @@ const handleLogin = async () => {
   // Attempt login
   const result = await login(form)
 
+  if (result.requires2FA) {
+    // Show 2FA modal
+    tempToken.value = result.tempToken || ''
+    totpCode.value = ''
+    twoFAError.value = null
+    show2FAModal.value = true
+    return
+  }
+
   if (!result.success) {
     error.value = result.error || t('auth.invalidCredentials')
   }
+}
+
+// Handle 2FA verification
+const handle2FAVerify = async () => {
+  if (totpCode.value.length !== 6) {
+    return
+  }
+
+  is2FAVerifying.value = true
+  twoFAError.value = null
+
+  const result = await verify2FA(tempToken.value, totpCode.value)
+
+  if (!result.success) {
+    twoFAError.value = result.error || t('auth.invalid2FACode')
+    is2FAVerifying.value = false
+    return
+  }
+
+  is2FAVerifying.value = false
+  show2FAModal.value = false
+}
+
+// Cancel 2FA and go back to login
+const cancel2FA = () => {
+  show2FAModal.value = false
+  tempToken.value = ''
+  totpCode.value = ''
+  twoFAError.value = null
 }
 
 // Auto-focus username field on mount
@@ -382,5 +427,78 @@ onMounted(() => {
         </div>
       </div>
     </div>
+
+    <!-- 2FA Verification Modal -->
+    <UModal v-model:open="show2FAModal" :title="$t('auth.twoFactorTitle')">
+      <template #content>
+        <div class="p-6 space-y-6">
+          <!-- Header -->
+          <div class="text-center">
+            <div
+              class="mx-auto w-16 h-16 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center mb-4"
+            >
+              <UIcon name="i-lucide-smartphone" class="w-8 h-8 text-primary" />
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              {{ $t('auth.twoFactorRequired') }}
+            </h3>
+            <p class="text-sm text-gray-500">
+              {{ $t('auth.twoFactorMessage') }}
+            </p>
+          </div>
+
+          <!-- Error Message -->
+          <div
+            v-if="twoFAError"
+            class="p-4 bg-error-50 dark:bg-error-900/20 border border-error-200 dark:border-error-800 rounded-lg"
+          >
+            <div class="flex items-center gap-3">
+              <UIcon name="i-lucide-alert-circle" class="w-5 h-5 text-error flex-shrink-0" />
+              <p class="text-sm text-error-700 dark:text-error-300">{{ twoFAError }}</p>
+            </div>
+          </div>
+
+          <!-- Code Input -->
+          <div class="max-w-xs mx-auto">
+            <label
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 text-center"
+            >
+              {{ $t('auth.enterCode') }}
+            </label>
+            <UInput
+              v-model="totpCode"
+              size="xl"
+              class="text-center font-mono text-2xl tracking-[0.5em]"
+              placeholder="000000"
+              maxlength="6"
+              :disabled="is2FAVerifying"
+              autofocus
+              @keyup.enter="handle2FAVerify"
+            />
+          </div>
+
+          <!-- Help Text -->
+          <p class="text-xs text-gray-400 text-center">
+            {{ $t('auth.twoFactorHelp') }}
+          </p>
+        </div>
+      </template>
+
+      <template #footer>
+        <div class="flex justify-between gap-3">
+          <UButton variant="ghost" color="neutral" @click="cancel2FA">
+            {{ $t('common.back') }}
+          </UButton>
+          <UButton
+            color="primary"
+            :loading="is2FAVerifying"
+            :disabled="totpCode.length !== 6"
+            @click="handle2FAVerify"
+          >
+            {{ $t('auth.verify') }}
+          </UButton>
+        </div>
+      </template>
+    </UModal>
   </div>
 </template>

@@ -122,6 +122,10 @@ class User(Base):
     is_active: Mapped[bool] = Column(Boolean, default=True)
     is_superuser: Mapped[bool] = Column(Boolean, default=False)
 
+    # Two-Factor Authentication (2FA/TOTP)
+    totp_secret: Mapped[str | None] = Column(String(32), nullable=True)
+    totp_enabled: Mapped[bool] = Column(Boolean, default=False, nullable=False, server_default="0")
+
     # Timestamps
     created_at: Mapped[datetime] = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at: Mapped[datetime] = Column(

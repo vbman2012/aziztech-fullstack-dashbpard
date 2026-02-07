@@ -34,6 +34,7 @@ export interface UserResponse {
   full_name: string | null
   is_active: boolean
   is_superuser: boolean
+  totp_enabled: boolean
   created_at: string
   updated_at: string
 }
@@ -204,4 +205,44 @@ export interface ApiError {
 export interface PaginationParams {
   skip?: number
   limit?: number
+}
+
+// ============================================================================
+// Two-Factor Authentication (2FA/TOTP) Types
+// ============================================================================
+
+export interface TOTPSetupResponse {
+  secret: string
+  provisioning_uri: string
+  qr_code: string
+  message: string
+}
+
+export interface TOTPStatusResponse {
+  enabled: boolean
+  message: string
+}
+
+export interface TOTPVerifyRequest {
+  code: string
+}
+
+export interface TOTPEnableRequest {
+  code: string
+}
+
+export interface TOTPDisableRequest {
+  password: string
+  code: string
+}
+
+export interface TOTPRequiredResponse {
+  requires_totp: boolean
+  message: string
+  temp_token: string
+}
+
+export interface TOTPLoginVerifyRequest {
+  temp_token: string
+  code: string
 }
